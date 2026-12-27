@@ -13101,7 +13101,10 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   /* تثبيت صفحة الإعدادات على الوضع العمودي (يعمل في التطبيق المثبّت على أندرويد؛ تتجاهله المتصفحات التي لا تدعمه) */
   function lockPortrait(){ try { var o = screen.orientation; if (o && o.lock) o.lock('portrait').catch(function(){}); } catch(e){} }
   function unlockOrient(){ try { var o = screen.orientation; if (o && o.unlock) o.unlock(); } catch(e){} }
-  function openSettings(){ if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback(); try { addDark(); } catch(e0){} S.classList.add('open'); lockPortrait(); renderSettings(); fitSettings(); setTimeout(fitSettings, 120); }
+  function stopEverything(){ // يوقف أي سلم أو مقام أو كورد أو تمرين يعمل
+    ['exStopPlayback', 'stopAllOudPlayback', 'stopAnySustainedNote', 'resetChordPlayer', 'arResetPlayer'].forEach(function(f){ try { if (typeof window[f] === 'function') window[f](); } catch(e){} });
+  }
+  function openSettings(){ stopEverything(); try { addDark(); } catch(e0){} S.classList.add('open'); lockPortrait(); renderSettings(); fitSettings(); setTimeout(fitSettings, 120); }
   function closeSettings(){ S.classList.remove('open'); S.innerHTML = ''; unlockOrient(); setTimeout(refresh, 50); }
   window.dzOpenSettings = openSettings;
   /* «قيّم التطبيق»: يفتح صفحة التطبيق في Google Play للتقييم هناك (بدل صفحة التقييم الداخلية الملغاة) */
@@ -13203,5 +13206,83 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
 })();
 </script>
 
+<style id="dz-bubble-css">
+.dzNB{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;display:none;background:#d64545;color:#fff;font:800 22px/1.15 'Cairo',sans-serif;padding:3px 14px 5px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;direction:rtl;unicode-bidi:plaintext;--ax:50%}
+.dzNB.dz-many{font-size:18px;padding:2px 10px 4px}
+.dzNB::after{content:'';position:absolute;left:var(--ax);bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#d64545;border-bottom:0}
+.dzNB::before{content:'';position:absolute;left:var(--ax);bottom:-11px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+</style>
+<script>
+/* علامة اسم النغمة: عند عزف نغمة (من المشغّل أو بالضغط) يظهر اسمها كبيراً فوقها، في العود والأورغ والقانون.
+   في الكوردات (عدة نغمات معاً) تظهر علامة لكل نغمة، بخط أصغر قليلاً، وتُباعَد حتى لا تتراكب، وسهم كل علامة يشير إلى نغمتها */
+(function(){
+  var svg = document.getElementById('shared-oudSvg'); if (!svg) return;
+  var RED = /#d64545|orCur|qRed/i, pool = [];
+  function bubble(i){ while (pool.length <= i) { var d = document.createElement('div'); d.className = 'dzNB'; document.body.appendChild(d); pool.push(d); } return pool[i]; }
+  function layers(){
+    var q = document.getElementById('qanunLayer'), o = document.getElementById('organLayer');
+    if (q && q.style.display !== 'none' && svg.classList.contains('organ-mode')) return [q];
+    if (o && o.style.display !== 'none' && svg.classList.contains('organ-mode')) return [o];
+    return [document.getElementById('chordHighlightLayer'), document.getElementById('oudNotesLayer')].filter(Boolean);
+  }
+  function vis(e){ for (var n = e; n && n !== svg; n = n.parentNode) { if (n.style && n.style.display === 'none') return false; } return true; }
+  function labelIn(layer, r){
+    var ts = layer.querySelectorAll('text'), txt = '', bestD = 1e9, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i]; if (!t.textContent.trim() || !vis(t)) continue;
+      var b = t.getBoundingClientRect(), tx = b.left + b.width / 2, ty = b.top + b.height / 2;
+      if (tx < r.left - 2 || tx > r.right + 2 || ty < r.top - 2 || ty > r.bottom + 2) continue;
+      var d = Math.abs(tx - cx) + Math.abs(ty - cy); if (d < bestD) { bestD = d; txt = t.textContent.trim(); }
+    }
+    return txt;
+  }
+  function notes(){
+    var out = [], seen = {};
+    layers().forEach(function(g){
+      var a = g.querySelectorAll('rect,path,polygon');
+      for (var k = 0; k < a.length; k++) {
+        var e = a[k], f = e.getAttribute('fill') || ''; if (!RED.test(f) || !vis(e)) continue;
+        var r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
+        var key = Math.round(r.left) + ',' + Math.round(r.top); if (seen[key]) continue; seen[key] = 1;
+        var t = labelIn(g, r); if (t) out.push({ x: r.left + r.width / 2, top: r.top, txt: t });
+      }
+    });
+    return out;
+  }
+  /* لا تعمل باستمرار: تُحدَّث فقط عند تغيّر شيء في الآلة (نغمة تُعزف أو تتوقف) أو عند تغيير حجم الشاشة، فلا أثر على البطارية وقت السكون */
+  var pending = false;
+  function schedule(){ if (pending) return; pending = true; requestAnimationFrame(function(){ pending = false; tick(); }); }
+  function tick(){
+    try {
+      var S = document.getElementById('dzSet'), list = (S && S.classList.contains('open')) ? [] : notes(), many = list.length > 1, placed = [];
+      list.sort(function(a, b){ return a.x - b.x; });
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i], B = bubble(i);
+        if (B.textContent !== n.txt) B.textContent = n.txt;
+        B.classList.toggle('dz-many', many); B.style.display = 'block';
+        var w = B.offsetWidth, h = B.offsetHeight, left = n.x - w / 2, bottom = n.top - 12;
+        left = Math.max(4, Math.min(innerWidth - w - 4, left));
+        // نبعدها عن العلامات السابقة: أفقياً أولاً (في الصف نفسه)، ثم إلى الأعلى إن لم تتسع
+        for (var guard = 0; guard < 12; guard++) {
+          var hit = null;
+          for (var j = 0; j < placed.length; j++) { var P = placed[j]; if (left < P.r + 4 && left + w > P.l - 4 && bottom > P.b - h - 4 && bottom - h < P.b + 4) { hit = P; break; } }
+          if (!hit) break;
+          if (hit.r + 4 + w <= innerWidth - 4) left = hit.r + 4; else bottom = hit.b - h - 6;
+        }
+        bottom = Math.max(h + 2, bottom);
+        B.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(bottom - h) + 'px)';
+        B.style.setProperty('--ax', Math.max(12, Math.min(w - 12, n.x - left)) + 'px');
+        placed.push({ l: left, r: left + w, b: bottom });
+      }
+      for (var k = list.length; k < pool.length; k++) if (pool[k].style.display !== 'none') pool[k].style.display = 'none';
+    } catch(e){}
+  }
+  try { new MutationObserver(schedule).observe(svg, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill', 'style', 'class', 'transform'] }); } catch(e){}
+  var S0 = document.getElementById('dzSet'); if (S0) try { new MutationObserver(schedule).observe(S0, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
+  window.addEventListener('resize', function(){ setTimeout(schedule, 80); });
+  window.addEventListener('orientationchange', function(){ setTimeout(schedule, 300); });
+  schedule();
+})();
+</script>
 </body>
 </html>
