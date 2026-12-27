@@ -13207,17 +13207,23 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
 </script>
 
 <style id="dz-bubble-css">
-.dzNB{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;display:none;background:#d64545;color:#fff;font:800 22px/1.15 'Cairo',sans-serif;padding:3px 14px 5px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;direction:rtl;unicode-bidi:plaintext;--ax:50%}
-.dzNB.dz-many{font-size:18px;padding:2px 10px 4px}
+.dzNB{position:fixed;left:0;top:0;z-index:135;pointer-events:none;display:none;background:#d64545;color:#fff;font:800 22px/1.15 'Cairo',sans-serif;padding:5px 12px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;direction:rtl;unicode-bidi:plaintext;--ax:50%}
+.dzNB.dz-many{font-size:18px;padding:4px 9px}
 .dzNB::after{content:'';position:absolute;left:var(--ax);bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#d64545;border-bottom:0}
 .dzNB::before{content:'';position:absolute;left:var(--ax);bottom:-11px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.dzNB.dz-yel{background:#ffd60a;color:#2b2200}
+.dzNB.dz-yel::after{border-top-color:#ffd60a}
+.dzNB.dz-ok{background:#1B7A3D}
+.dzNB.dz-ok::after{border-top-color:#1B7A3D}
+.dzNB.dz-bad{background:#c0392b}
+.dzNB.dz-bad::after{border-top-color:#c0392b}
 </style>
 <script>
 /* علامة اسم النغمة: عند عزف نغمة (من المشغّل أو بالضغط) يظهر اسمها كبيراً فوقها، في العود والأورغ والقانون.
    في الكوردات (عدة نغمات معاً) تظهر علامة لكل نغمة، بخط أصغر قليلاً، وتُباعَد حتى لا تتراكب، وسهم كل علامة يشير إلى نغمتها */
 (function(){
   var svg = document.getElementById('shared-oudSvg'); if (!svg) return;
-  var RED = /#d64545|orCur|qRed/i, pool = [];
+  var RED = /#d64545|orCur|qRed/i, YEL = /#ffe100|orYel|qYel/i, pool = []; // الأحمر: النغمة التي تُعزف — الأصفر: النغمة المطلوب عزفها (الميكروفون والتمارين)
   function bubble(i){ while (pool.length <= i) { var d = document.createElement('div'); d.className = 'dzNB'; document.body.appendChild(d); pool.push(d); } return pool[i]; }
   function layers(){
     var q = document.getElementById('qanunLayer'), o = document.getElementById('organLayer');
@@ -13226,39 +13232,118 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     return [document.getElementById('chordHighlightLayer'), document.getElementById('oudNotesLayer')].filter(Boolean);
   }
   function vis(e){ for (var n = e; n && n !== svg; n = n.parentNode) { if (n.style && n.style.display === 'none') return false; } return true; }
-  function labelIn(layer, r){
-    var ts = layer.querySelectorAll('text'), txt = '', bestD = 1e9, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    for (var i = 0; i < ts.length; i++) {
-      var t = ts[i]; if (!t.textContent.trim() || !vis(t)) continue;
-      var b = t.getBoundingClientRect(), tx = b.left + b.width / 2, ty = b.top + b.height / 2;
+  /* كل ما هو مرسوم داخل المستطيل: اسم النغمة وعلامة التحويل (♭ ♯ ونصف بيمول...) كما تظهر بالضبط */
+  function partsIn(layer, rect, r){
+    var out = [], els = layer.querySelectorAll('text,g');
+    for (var i = 0; i < els.length; i++) {
+      var t = els[i]; if (t === rect || !vis(t)) continue;
+      if (t.tagName.toLowerCase() === 'text' && !t.textContent.trim()) continue;
+      if (t.tagName.toLowerCase() === 'g' && (t.querySelector('rect') || t.querySelector('text'))) continue;
+      var b = t.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
+      var tx = b.left + b.width / 2, ty = b.top + b.height / 2;
       if (tx < r.left - 2 || tx > r.right + 2 || ty < r.top - 2 || ty > r.bottom + 2) continue;
-      var d = Math.abs(tx - cx) + Math.abs(ty - cy); if (d < bestD) { bestD = d; txt = t.textContent.trim(); }
+      if (b.width > r.width * 1.2 || b.height > r.height * 1.6) continue;
+      out.push({ el: t, b: b });
     }
-    return txt;
+    return out;
+  }
+  function build(parts, targetH, yel){
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    parts.forEach(function(p){ minX = Math.min(minX, p.b.left); minY = Math.min(minY, p.b.top); maxX = Math.max(maxX, p.b.right); maxY = Math.max(maxY, p.b.bottom); });
+    var w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY), k = targetH / h;
+    var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('width', Math.round(w * k)); sv.setAttribute('height', Math.round(h * k));
+    sv.setAttribute('viewBox', minX + ' ' + minY + ' ' + w + ' ' + h); sv.style.display = 'block'; sv.style.overflow = 'visible';
+    parts.forEach(function(p){
+      var m = p.el.getScreenCTM(); if (!m) return;
+      var c = p.el.cloneNode(true); c.removeAttribute('id');
+      c.setAttribute('transform', 'matrix(' + [m.a, m.b, m.c, m.d, m.e, m.f].join(',') + ')');
+      c.style.pointerEvents = 'none';
+      var ink = yel ? '#2b2200' : '#fff';
+      if (c.tagName.toLowerCase() === 'text') { c.setAttribute('fill', ink); c.style.fill = ink; c.removeAttribute('class'); }
+      else { [c].concat([].slice.call(c.querySelectorAll('*'))).forEach(function(x){ x.removeAttribute('class'); if (x.getAttribute('stroke') && x.getAttribute('stroke') !== 'none') x.setAttribute('stroke', ink); var fl = x.getAttribute('fill'); if (fl && fl !== 'none') x.setAttribute('fill', ink); }); }
+      sv.appendChild(c);
+    });
+    return sv;
+  }
+  /* الميكروفون: عند عزف النغمة صحيحة تومض علامتها خضراء لحظة، وعند الخطأ حمراء، ثم تعود العلامة الصفراء للنغمة المطلوبة */
+  var GRN = /#1B7A3D|orGrn|qGrn/i, prevG = null, prevM = null, flashes = [], FLASH_MS = 750;
+  function posKey(r){ return Math.round(r.left / 4) + ',' + Math.round(r.top / 4); }
+  function noteObj(g, e, r, kind){
+    var pts = partsIn(g, e, r); if (!pts.length) return null;
+    return { kind: kind, yel: kind === 'Y', x: r.left + r.width / 2, top: r.top, parts: pts, pk: posKey(r),
+      key: kind + pts.map(function(q){ return q.el.textContent || q.el.tagName; }).join('|') + '@' + Math.round(r.left) + ',' + Math.round(r.top) };
   }
   function notes(){
-    var out = [], seen = {};
-    layers().forEach(function(g){
+    var out = [], seen = {}, greens = {}, marks = {}, now = performance.now(), L = layers();
+    L.forEach(function(g){
       var a = g.querySelectorAll('rect,path,polygon');
       for (var k = 0; k < a.length; k++) {
-        var e = a[k], f = e.getAttribute('fill') || ''; if (!RED.test(f) || !vis(e)) continue;
+        var e = a[k], f = e.getAttribute('fill') || ''; if (!vis(e)) continue;
+        var red = RED.test(f), yel = YEL.test(f), grn = GRN.test(f); if (!red && !yel && !grn) continue;
         var r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue;
+        if (grn) { greens[posKey(r)] = { g: g, e: e }; continue; }
         var key = Math.round(r.left) + ',' + Math.round(r.top); if (seen[key]) continue; seen[key] = 1;
-        var t = labelIn(g, r); if (t) out.push({ x: r.left + r.width / 2, top: r.top, txt: t });
+        var o = noteObj(g, e, r, yel ? 'Y' : 'R'); if (o) out.push(o);
       }
+      var cs = g.querySelectorAll('circle');
+      for (var c = 0; c < cs.length; c++) { if ((cs[c].getAttribute('fill') || '').toLowerCase() === '#c0392b' && vis(cs[c])) { var cr = cs[c].getBoundingClientRect(); marks[posKey(cr)] = { g: g, c: cs[c], r: cr }; } }
     });
+    // نغمات صارت خضراء الآن (عزفها المستخدم صحيحة) — نتجاهل التغيّر الجماعي (إعادة ضبط أو اكتمال المقام)
+    if (prevG) {
+      var newG = Object.keys(greens).filter(function(k2){ return !prevG[k2]; });
+      if (newG.length && newG.length <= 2) newG.forEach(function(k2){ flashes.push({ g: greens[k2].g, e: greens[k2].e, kind: 'G', until: now + FLASH_MS }); });
+    }
+    // علامة ✗ حمراء جديدة: نومض النغمة القريبة منها بالأحمر
+    if (prevM) {
+      Object.keys(marks).filter(function(k3){ return !prevM[k3]; }).forEach(function(k3){
+        var m = marks[k3], best = null, bd = 1e9, mx = m.r.left + m.r.width / 2, my = m.r.top + m.r.height / 2, sh = m.g.querySelectorAll('rect,path,polygon');
+        for (var q = 0; q < sh.length; q++) { var rr = sh[q].getBoundingClientRect(); if (rr.width < 6 || rr.height < 6 || rr.width > 200 || !vis(sh[q])) continue; var d = Math.abs(rr.left + rr.width / 2 - mx) + Math.abs(rr.top + rr.height / 2 - my); if (d < bd) { bd = d; best = sh[q]; } }
+        if (best && bd < 80) flashes.push({ g: m.g, e: best, kind: 'X', until: now + FLASH_MS });
+      });
+    }
+    prevG = greens; prevM = marks;
+    flashes = flashes.filter(function(fl){ return fl.until > now && fl.e.isConnected; });
+    if (flashes.length) {
+      var fl = flashes.map(function(fx){ var r = fx.e.getBoundingClientRect(); return noteObj(fx.g, fx.e, r, fx.kind); }).filter(Boolean);
+      var hide = {}; fl.forEach(function(o){ hide[o.pk] = 1; });
+      // أثناء وميض النجاح نؤخر الأصفر قليلاً، وأثناء وميض الخطأ لا نكرر الأصفر على النغمة نفسها
+      var hasOk = fl.some(function(o){ return o.kind === 'G'; });
+      out = out.filter(function(o){ return !(o.kind === 'Y' && (hasOk || hide[o.pk])); }).concat(fl);
+      clearTimeout(notes._t); notes._t = setTimeout(schedule, Math.max(30, Math.min.apply(null, flashes.map(function(x){ return x.until; })) - now + 10));
+    }
     return out;
   }
   /* لا تعمل باستمرار: تُحدَّث فقط عند تغيّر شيء في الآلة (نغمة تُعزف أو تتوقف) أو عند تغيير حجم الشاشة، فلا أثر على البطارية وقت السكون */
-  var pending = false;
+  var pending = false, sticky = null, stopAt = -1e9, pauseReq = false, hiddenKeys = {};
   function schedule(){ if (pending) return; pending = true; requestAnimationFrame(function(){ pending = false; tick(); }); }
   function tick(){
     try {
-      var S = document.getElementById('dzSet'), list = (S && S.classList.contains('open')) ? [] : notes(), many = list.length > 1, placed = [];
+      var S = document.getElementById('dzSet'), sOpen = !!(S && S.classList.contains('open')), list = sOpen ? [] : notes(), placed = [];
+      /* بعد الإيقاف المؤقت أو الإيقاف تبقى آخر علامة حمراء ظاهرة، ليعرف المستخدم عند أي نغمة توقف.
+         تختفي عند العزف من جديد، أو تغيير المقام/السلم أو الآلة، أو تشغيل الميكروفون، أو فتح الإعدادات */
+      var sig = layers().map(function(g){ var t = ''; g.querySelectorAll('text').forEach(function(x){ t += x.textContent + (x.getAttribute('x') || ''); }); return g.id + ':' + g.childElementCount + ':' + g.querySelectorAll('g').length + ':' + t; }).join('|') + (window.isArabicMode ? 'A' : 'W') + (window.chordModeActive ? 'C' : '');
+      var hasR = list.some(function(o){ return o.kind === 'R'; }), hasY = list.some(function(o){ return o.kind === 'Y'; });
+      /* الإيقاف المؤقت والتام يخفيان العلامة (طلب يوسف): نخفي النغمة الحمراء التي بقيت عند الإيقاف المؤقت،
+         وتظهر العلامة من جديد عند استئناف العزف أو عند لمس نغمة أخرى */
+      if (pauseReq) { hiddenKeys = {}; list.forEach(function(o){ if (o.kind === 'R') hiddenKeys[o.key] = 1; }); pauseReq = false; sticky = null; }
+      list = list.filter(function(o){ return !(o.kind === 'R' && hiddenKeys[o.key]); });
+      hasR = list.some(function(o){ return o.kind === 'R'; });
+      var pb = document.getElementById('shared-playBtn'), playing = !!(pb && pb.textContent.indexOf('⏸') >= 0);
+      if (hasR && performance.now() - stopAt < 700) sticky = null; // بقايا لحظة الإيقاف التام: لا نحفظها
+      else if (!playing && !hasR) sticky = null; // العلامة تبقى بين النغمات أثناء العزف فقط (لا بعد الإيقاف)
+      else if (hasR) {
+        sticky = { sig: sig, items: list.filter(function(o){ return o.kind === 'R'; }).map(function(o){ return { kind: 'R', x: o.x, top: o.top, key: 'S' + o.key, parts: o.parts, svg: null }; }) };
+        sticky.items.forEach(function(it){ try { it.svg = build(it.parts, sticky.items.length > 1 ? 20 : 26, false); } catch(e){} });
+      } else if (sticky && (sOpen || hasY || sticky.sig !== sig)) sticky = null;
+      else if (sticky) list = list.concat(sticky.items.filter(function(it){ return it.svg; }));
+      var many = list.length > 1;
       list.sort(function(a, b){ return a.x - b.x; });
       for (var i = 0; i < list.length; i++) {
         var n = list[i], B = bubble(i);
-        if (B.textContent !== n.txt) B.textContent = n.txt;
+        var bk = n.key + (many ? 'm' : 's');
+        if (B._k !== bk) { B._k = bk; B.innerHTML = ''; B.appendChild(n.svg ? n.svg.cloneNode(true) : build(n.parts, many ? 20 : 26, n.yel)); }
+        B.classList.toggle('dz-yel', !!n.yel); B.classList.toggle('dz-ok', n.kind === 'G'); B.classList.toggle('dz-bad', n.kind === 'X');
         B.classList.toggle('dz-many', many); B.style.display = 'block';
         var w = B.offsetWidth, h = B.offsetHeight, left = n.x - w / 2, bottom = n.top - 12;
         left = Math.max(4, Math.min(innerWidth - w - 4, left));
@@ -13275,12 +13360,18 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
         placed.push({ l: left, r: left + w, b: bottom });
       }
       for (var k = list.length; k < pool.length; k++) if (pool[k].style.display !== 'none') pool[k].style.display = 'none';
+      // ما دامت علامة ظاهرة نعيد التحقق كل ربع ثانية (لتختفي فوراً إن فُتحت لوحة فوق الآلة)
+      clearTimeout(tick._t); if (list.length) tick._t = setTimeout(schedule, 250);
     } catch(e){}
   }
   try { new MutationObserver(schedule).observe(svg, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill', 'style', 'class', 'transform'] }); } catch(e){}
   var S0 = document.getElementById('dzSet'); if (S0) try { new MutationObserver(schedule).observe(S0, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
-  window.addEventListener('resize', function(){ setTimeout(schedule, 80); });
-  window.addEventListener('orientationchange', function(){ setTimeout(schedule, 300); });
+  window.addEventListener('resize', function(){ sticky = null; setTimeout(schedule, 80); });
+  // الإيقاف التام (⏹) أو الرجوع للبداية (⏮): خروج من التشغيل، فلا تبقى العلامة (الإيقاف المؤقت ⏸ يبقيها)
+  var pbtn = document.getElementById('shared-playBtn');
+  if (pbtn) pbtn.addEventListener('click', function(){ if (pbtn.textContent.indexOf('⏸') >= 0) pauseReq = true; else hiddenKeys = {}; setTimeout(schedule, 30); setTimeout(schedule, 300); }, true);
+  ['shared-stopBtn', 'shared-rewindBtn'].forEach(function(id){ var bt = document.getElementById(id); if (bt) bt.addEventListener('click', function(){ sticky = null; stopAt = performance.now(); setTimeout(schedule, 30); setTimeout(schedule, 300); setTimeout(schedule, 700); }, true); });
+  window.addEventListener('orientationchange', function(){ sticky = null; setTimeout(schedule, 300); });
   schedule();
 })();
 </script>
