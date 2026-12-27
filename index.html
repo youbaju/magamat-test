@@ -8510,6 +8510,10 @@ window.wxResume = wxResume;
       menu.appendChild(opt1);
       menu.appendChild(opt2);
       document.body.appendChild(menu);
+      // إذا لم تتسع القائمة تحت الزر (مثل الجوال الأفقي) تُفتح فوقه، ومحاذاتها مع طرف الزر حسب اتجاه اللغة
+      { const mr = menu.getBoundingClientRect();
+        if (rect.top - 6 - mr.height >= 6) menu.style.top = (rect.top - 6 - mr.height) + 'px'; // فوق الزر دائماً حتى لا تختفي خلف المشغّل أو أسفل الشاشة
+        if (!isEn) menu.style.left = Math.max(6, rect.right - mr.width) + 'px'; }
       favClampToViewport(menu);
       favMiniMenu = menu;
       setTimeout(() => {
@@ -12928,9 +12932,11 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
 #dzRow .dzb:focus{outline:none}#dzRow .dzb:focus-visible{outline:2px solid #0a2f52;outline-offset:1px}
 #dzRow .dzb .dzi{flex:none;display:flex;align-items:center;justify-content:center}
 #dzRow .dzb .dzi img{display:block;height:100%;width:auto}
-#dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis}
-#dzRow.dz-stack .dzb{flex-direction:column;gap:1px;padding:2px 2px}
+#dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis;line-height:1.5;padding:0 1px}
+#dzRow.dz-stack .dzb{flex-direction:column;gap:0;padding:1px 2px}
 #dzRow .dzb.dz-off{opacity:.4;pointer-events:none}
+.exercise-new-btn:disabled{color:#4f5b67 !important}
+#dzSet .dzs-txt span,#dzSet .dzs-cap,#dzSet .dzs-id span{color:#56636f}
 #dzRow .dzb.dz-listen{background:#ffd6d6;border-color:#e74c3c}
 
 /* صفحة الإعدادات */
@@ -13068,15 +13074,21 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
     var r = L ? L.getBoundingClientRect() : null;
     if (!r || r.width < 40 || r.height < 10 || !wrap) { row.style.display = 'none'; return; }
     var w = wrap.getBoundingClientRect();
-    var stack = r.width < 520, H = stack ? Math.max(r.height, 50) : r.height;
+    var stack = r.width < 520, H = stack ? Math.max(r.height, 50) : r.height, top = r.top - w.top;
+    // نترك مسافة واضحة (10px على الأقل) بين الأزرار وحافة المشغّل
+    var ap = document.querySelector('.audio-player'), apr = ap ? ap.getBoundingClientRect() : null;
+    if (apr && apr.height > 0 && apr.top > r.top) {
+      var maxBottom = apr.top - w.top - 10;
+      if (top + H > maxBottom) { H = Math.max(stack ? 40 : 30, maxBottom - top); if (top + H > maxBottom) top = maxBottom - H; }
+    }
     row.style.display = 'flex';
-    row.style.left = (r.left - w.left) + 'px'; row.style.top = (r.top - w.top) + 'px';
+    row.style.left = (r.left - w.left) + 'px'; row.style.top = top + 'px';
     row.style.width = r.width + 'px'; row.style.height = H + 'px';
     row.classList.toggle('dz-ltr', EN());
     row.classList.toggle('dz-stack', stack);
-    var fs = stack ? Math.max(10.5, Math.min(13, H * 0.23)) : Math.max(12, Math.min(16, H * 0.33, r.width / 5 / 7.5));
+    var fs = stack ? Math.max(10, Math.min(13, H * 0.21)) : Math.max(12, Math.min(16, H * 0.33, r.width / 5 / 7.5));
     row.style.fontSize = fs + 'px';
-    var ih = stack ? H * 0.34 : H * 0.48;
+    var ih = stack ? H * 0.3 : H * 0.46;
     var star = document.querySelector('#favBtn img.btnIcon'), starSrc = star ? star.getAttribute('src') : '';
     setBtn(B.fav, starSrc ? '<img alt="" src="' + starSrc.replace(/"/g, '&quot;') + '">' : '⭐', T('المفضلة', 'Favorites'), ih);
     setBtn(B.mic, '<span style="font-size:' + (ih * 0.85) + 'px;line-height:1">🎤</span>', T('الميكروفون', 'Microphone'), ih);
@@ -13201,7 +13213,13 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
       '.tune-step-btn{background:#1d2a33;border-color:#304554;color:#bdd7f0}',
       '.exercise-mode-toggle{background:#1d2a33;border-color:#304554;color:#bdd7f0}',
       '.exercise-mode-toggle input[type="checkbox"]{background:#3a4650}', '.exercise-mode-toggle input[type="checkbox"]:checked{background:#2b8fd6}',
-      '.audio-controls .dz-div,.tuning-row .dz-div{background:#304554}'
+      '.audio-controls .dz-div,.tuning-row .dz-div{background:#304554}',
+      /* توضيح النصوص الباهتة في الوضع الداكن */
+      '[style*="background:#eaf6fc"]{background:#1f3a4d}', '[style*="color:#1a5fa8"]{color:#eef6fd}', '[style*="border:1.5px solid #3ab4e8"]{border-color:#5cc3ee}',
+      '.custom-select-option{color:#eef6fd}', '.custom-select-option.selected{background:#24475d}',
+      '.exercise-new-btn:disabled{background:#2a333b;color:#b4c1cd}', '.exercise-mode-toggle{color:#e6f0f9}',
+      '.tuning-row label{color:#eef3f8}', '.audio-time{color:#e0e6ec}', '.speed-bpm-value{color:#eef3f8}', '.tuning-select{color:#f2f6fa}',
+      '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#c2ccd6}', '#dzSet .dzs-seg button{color:#d3dbe3}', '#dzSet .dzs-chev{color:#c2ccd6}'
     ];
     // نرفع الأولوية (html body + !important) لأن ورقة الداكن تأتي قبل قواعد الواجهة الجديدة
     st.textContent += '\n' + rules.map(function(r){ var i = r.indexOf('{'); var sel = r.slice(0, i).split(',').map(function(x){ return 'html body ' + x.trim(); }).join(','); var body = r.slice(i + 1, -1).split(';').filter(Boolean).map(function(d){ return d + ' !important'; }).join(';'); return sel + '{' + body + '}'; }).join('\n');
