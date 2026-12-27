@@ -13243,6 +13243,15 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
       var tx = b.left + b.width / 2, ty = b.top + b.height / 2;
       if (tx < r.left - 2 || tx > r.right + 2 || ty < r.top - 2 || ty > r.bottom + 2) continue;
       if (b.width > r.width * 1.2 || b.height > r.height * 1.6) continue;
+      // يجب أن يكون الجزء فوق نغمتنا نفسها لا فوق نغمة مجاورة تغطيها (مثل مفتاح أسود فوق مفتاح أبيض في الأورغ)
+      var topShape = null, stk = document.elementsFromPoint ? document.elementsFromPoint(tx, ty) : [];
+      for (var si = 0; si < stk.length; si++) {
+        var se = stk[si]; if (!/^(rect|path|polygon)$/i.test(se.tagName) || !layer.contains(se)) continue;
+        var sf = se.getAttribute('fill'); if (!sf || sf === 'none') continue;
+        var sb = se.getBoundingClientRect(); if (sb.width < 6 || sb.height < 6) continue;
+        topShape = se; break;
+      }
+      if (topShape && topShape !== rect && !rect.contains(topShape) && !topShape.contains(rect)) continue;
       out.push({ el: t, b: b });
     }
     return out;
