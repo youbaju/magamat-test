@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <script>(function(){var P='qanun_',g=Storage.prototype.getItem,st=Storage.prototype.setItem,r=Storage.prototype.removeItem;Storage.prototype.getItem=function(k){if(k==='oudStringCountPref'){var _i=g.call(this,P+'oudInstrument');if(_i==='organ'||_i==='qanun')return '6'}return g.call(this,P+k)};Storage.prototype.setItem=function(k,v){return st.call(this,P+k,v)};Storage.prototype.removeItem=function(k){return r.call(this,P+k)};})();</script>
+<script>try{if(sessionStorage.getItem('dzReopenSettings')==='1'){var _d=document.documentElement;_d.classList.add('dz-reopen');var _t=localStorage.getItem('oudTheme');if(_t==='dark'||(_t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))_d.classList.add('dz-reopen-dark');}}catch(e){}</script>
+<style>html.dz-reopen body>*:not(#dzSet){visibility:hidden!important}html.dz-reopen,html.dz-reopen body{background:#f3f5f8!important}html.dz-reopen.dz-reopen-dark,html.dz-reopen.dz-reopen-dark body{background:#121212!important}</style>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8459,9 +8461,8 @@ window.wxResume = wxResume;
         + ' top:' + (rect.bottom + 6) + 'px; ' + ('left:' + rect.left + 'px;');
       const opt1 = document.createElement('div');
       const kindMenu = favKind();
-      opt1.textContent = kindMenu === 'ch' ? (isEn ? '➕ Add current chord to favorites' : '➕ إضافة الكورد الحالي إلى المفضلة')
-        : (kindMenu === 'sc' ? (isEn ? '➕ Add current scale to favorites' : '➕ إضافة السلم الحالي إلى المفضلة')
-        : (isEn ? '➕ Add current to favorites' : '➕ إضافة الحالي إلى المفضلة'));
+      // علامة + واضحة بلون التطبيق بدل الرمز التعبيري ➕ الباهت
+      opt1.innerHTML = '<span style="color:#1a8abf;font-weight:900;font-size:1.7em;line-height:0;vertical-align:-0.14em;margin-inline-end:7px">+</span>' + (isEn ? 'Add to favorites' : 'إضافة إلى المفضلة');
       opt1.style.cssText = 'padding:' + favPx(10, 13) + 'px ' + favPx(12, 16) + 'px; cursor:pointer; border-bottom:1px solid #3ab4e8; font-size:' + favPx(13, 16) + 'px; color:#1a5fa8;';
       opt1.addEventListener('mouseenter', () => { opt1.style.background = '#d8eefb'; });
       opt1.addEventListener('mouseleave', () => { opt1.style.background = ''; });
@@ -11118,6 +11119,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 اضغط «العربية» أو «English» لتبديل اللغة فوراً (تُعاد الصفحة تلقائياً لتطبيق اللغة الجديدة على كل عناصر التطبيق، ثم تعود صفحة الإعدادات مفتوحة كما كانت).</p>
       <p>🔹 اختيارك يُحفظ ويبقى مفعّلاً حتى لو أغلقت المتصفح ورجعت إلى التطبيق لاحقاً.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-settings.png" alt="صفحة الإعدادات" style="width:60%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-lang.png" alt="خيار اللغة في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-21">
@@ -11148,7 +11150,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>حروف لاتينية (C, D, E...)</strong> — مفيدة لمن اعتاد قراءة الحروف، وتظهر علامات التحويل (♯ ♭) بعد الحرف.</p>
       <p>🔹 يعرض الاختيار النظامين جنباً إلى جنب: <strong>دو ري مي</strong> و<strong>C D E</strong>، والنظام المظلَّل هو المستخدم حالياً. اضغط النظام الآخر للانتقال إليه.</p>
       <p>🔹 التبديل يُطبَّق فوراً على كل شيء: أسماء النغمات على الآلة المعروضة (الزند أو الأورغ أو القانون)، قائمة اختيار المحطّ، أسماء الأوتار، أسماء الكوردات، ودائرة الرابعات والخامسات.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-notes.png" alt="خيار أسماء النغمات في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-3">
@@ -11215,7 +11217,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-ar-8">
       <h3>٩. المقامات الغربية</h3>
-      <p>اضغط على زر <strong>☰ اختيار المقام</strong> لفتح القائمة. اختر المفتاح من دائرة الخامسات واختر نوع السلم (ماجور، مينور طبيعي، توافقي، ميلودي). ستظهر نوتات السلم على الزند.</p>
+      <p>اضغط على زر <strong>☰ اختر من الدائرة</strong> لفتح القائمة. اختر المفتاح من دائرة الخامسات واختر نوع السلم (ماجور، مينور طبيعي، مينور هارموني، مينور ميلودي). ستظهر نوتات السلم على الزند.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_08.jpg" style="width:55%;border-radius:6px;display:block;margin:8px auto;" alt="أزرار أنواع السلم الأربعة"/></div>
     </div>
 
@@ -11234,7 +11236,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 الوضع الافتراضي: العود بوضع <strong>اليد اليمنى</strong>.</p>
       <p>🔹 اضغط «يسار» ليتحول العود إلى اليد اليسرى، أو «يمين» ليرجع إلى اليمنى، والعود بشكله وأوتاره ينقلب تلقائياً ليطابق طريقة إمساكك له بالضبط.</p>
       <p>🔹 هذا التبديل <strong>بصري بحت</strong> — مواقع النغمات وأصواتها الصحيحة لا تتغير أبداً. يعمل بنفس الطريقة على المقامات العربية والسلالم الغربية معاً، ويبقى اختيارك ثابتاً عند التنقل بين التبويبين.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-hand.png" alt="خيار اليد في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
     <div class="help-section" id="help-sec-ar-11">
       <h3>١٢. عدد الأوتار (5 أو 6)</h3>
@@ -11242,7 +11244,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>في <strong>الإعدادات</strong>، تحت اختيار اليد مباشرة، يوجد اختيار <strong>عدد الأوتار</strong> بخيارين: <strong>5</strong> و<strong>6</strong>، والخيار المظلَّل هو العدد الحالي.</p>
       <p>🔹 الوضع الافتراضي: العود بـ<strong>5 أوتار</strong>، وباختيار 6 يُضاف الوتر السادس "الشرار".</p>
       <p>🔹 تغيير العدد يُطبَّق فوراً (تُعاد الصفحة تلقائياً ثم تعود صفحة الإعدادات مفتوحة)، ويعيد ضبط المقام/السلم المختار للوضع الافتراضي (بينما يبقى اتجاه اليد، الدوزان، والسرعة كما هي).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-strings.png" alt="خيار عدد الأوتار في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
     <div class="help-section" id="help-sec-ar-12">
       <h3>١٣. زر الشرح (؟)</h3>
@@ -11274,7 +11276,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <h3>١٦. تقييم التطبيق</h3>
       <p>يمكنك تقييم التطبيق ومشاركة رأيك في صفحته على متجر <strong>Google Play</strong>، حيث يرى تقييمك كل من يفكر في تحميله.</p>
       <p>🔹 <strong>فتح صفحة التقييم:</strong> اضغط زر <strong>«الإعدادات»</strong> تحت الآلة المعروضة، ثم <strong>«قيّم التطبيق»</strong> (تحت «من نحن»)، فتُفتح صفحة التطبيق في المتجر لتختار عدد النجوم وتكتب رأيك.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-rate.png" alt="قيّم التطبيق في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>لديك ملاحظة أو اقتراح؟</strong> تجد روابط التواصل في صفحة <strong>«من نحن»</strong> داخل الإعدادات.</p>
     </div>
     <div class="help-section" id="help-sec-ar-16">
@@ -11321,7 +11323,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>ما لا يقتصر على آلة معينة:</strong> بما أن الميزة تعتمد على قياس التردد الصادر من الميكروفون، يمكنك تجربتها بأي آلة موسيقية أخرى تملكها (بيانو، كمان، غيتار...)، بل تستطيع عمل الاختبار بصوتك أيضاً (بدندنة أو غناء النغمة المطلوبة) بدل العزف على آلة — طالما أن النغمة الصادرة مطابقة للتردد المطلوب، ستُقبل بنفس الطريقة تماماً.</p>
       <p>🔹 <strong>موقع الزر:</strong> زر <strong>الميكروفون</strong> 🎤 هو الزر الثاني في صف الأزرار تحت الآلة المعروضة (بجانب زر «المفضلة»)، وهو متاح في جميع الأوضاع: المقامات العربية، السلالم الغربية، التمارين، وكذلك الكوردات.</p>
       <p>🔹 <strong>قبل البدء:</strong></p>
-      <p>١. اضبط "الدوزان" من القائمة أسفل المشغّل بما يطابق دوزان آلتك الحقيقية (من القائمة، أو بزرّي − و+ لضبط أدق بخطوات 10 سنت) — وهذا أمر بالغ الأهمية، إذ يعتمد التطبيق في مقارنته على ترددات محسوبة بناءً على هذا الإعداد تحديداً.<br>
+      <p>١. اضبط "الدوزان" في المشغّل بما يطابق دوزان آلتك الحقيقية (من القائمة، أو بزرّي − و+ لضبط أدق بخطوات 10 سنت) — وهذا أمر بالغ الأهمية، إذ يعتمد التطبيق في مقارنته على ترددات محسوبة بناءً على هذا الإعداد تحديداً.<br>
       ٢. استمع إلى المقام أو السلم أو التمرين أو الكورد المطلوب عبر زر ▶ العادي، بقدر ما تحتاج من مرات، قبل الشروع في التحقق.</p>
       <p>🔹 <strong>طريقة الاستخدام:</strong></p>
       <p>١. اضغط زر الميكروفون — في أول استخدام سيطلب منك المتصفح الإذن بالوصول إلى الميكروفون، فوافق عليه.<br>
@@ -11348,7 +11350,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>ميزة تتيح لك حفظ أي مقام مع حرفه تستخدمه بشكل متكرر، للرجوع إليه لاحقاً بضغطة واحدة بدل تصفّح القائمة كل مرة.</p>
       <p>🔹 <strong>موقع الزر:</strong> زر <strong>المفضلة</strong> (عليه نجمة ⭐) هو الزر الأول في صف الأزرار تحت الآلة المعروضة، ويبقى في مكانه نفسه عند التبديل بين العود والأورغ والقانون.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-fav.png" alt="زر المفضلة" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
-      <p>🔹 <strong>الإضافة:</strong> بعد اختيار المقام المطلوب على الآلة المعروضة، اضغط زر المفضلة فتظهر قائمة صغيرة فوقه، ثم اختر "➕ إضافة الحالي إلى المفضلة"، فيظهر تأكيد فوري بنجاح الإضافة.</p>
+      <p>🔹 <strong>الإضافة:</strong> بعد اختيار المقام المطلوب على الآلة المعروضة، اضغط زر المفضلة فتظهر قائمة صغيرة فوقه، ثم اختر "+ إضافة إلى المفضلة"، فيظهر تأكيد فوري بنجاح الإضافة.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-menu.png" alt="قائمة المفضلة فوق الزر" style="width:200px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>الفتح والانتقال:</strong> اضغط زر المفضلة، ثم اختر "📂 فتح المفضلة" لعرض قائمة كل المحفوظات (المقام والحرف لكل عنصر). اضغط على أي عنصر للانتقال مباشرة إليه على الآلة المعروضة، ولإغلاق النافذة اضغط «إغلاق».</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-list.png" alt="نافذة المفضلة" style="width:80%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
@@ -11364,7 +11366,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>يتوفر للتطبيق مظهر داكن مريح للعين في الإضاءة المنخفضة، بجانب المظهر الفاتح.</p>
       <p>🔹 <strong>تلقائياً:</strong> يتبع التطبيق إعداد جهازك — داكن إذا كان جهازك على الوضع الداكن، وفاتح إذا كان على الوضع الفاتح.</p>
       <p>🔹 <strong>مفتاح الوضع الداكن:</strong> في <strong>الإعدادات</strong> (قسم «العرض»)؛ شغّله ليصبح المظهر داكناً، أو أطفئه ليصبح فاتحاً، في أي وقت، ويُحفظ اختيارك على جهازك.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-dark.png" alt="مفتاح الوضع الداكن في الإعدادات" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     </div>
@@ -11423,6 +11425,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 Tap "العربية" or "English" to switch instantly (the page reloads automatically to apply the new language everywhere, then Settings opens again as it was).</p>
       <p>🔹 Your choice is saved and stays even if you close the browser and come back later.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-settings-en.png" alt="Settings page" style="width:60%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-lang-en.png" alt="Language option in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-21">
@@ -11453,7 +11456,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>Latin letters (C, D, E...)</strong> — handy if you are used to reading letter names; accidentals (♯ ♭) appear after the letter.</p>
       <p>🔹 The choice shows both systems side by side: <strong>Do Re Mi</strong> and <strong>C D E</strong>; the highlighted one is the system currently in use. Tap the other one to switch to it.</p>
       <p>🔹 The switch applies instantly everywhere: note names on the displayed instrument (oud fretboard, organ or qanun), the root-selection list, string names, chord names, and the circle of fourths/fifths.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-notes-en.png" alt="Note names option in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-3">
@@ -11507,7 +11510,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-en-8">
       <h3>9. Western Scales</h3>
-      <p>Press the <strong>☰ Choose Scale</strong> button to open the menu. Choose the key from the circle of fifths and the scale type (Major, Natural Minor, Harmonic, Melodic). The scale's notes will appear on the fretboard.</p>
+      <p>Press the <strong>☰ Choose from Circle</strong> button to open the menu. Choose the key from the circle of fifths and the scale type (Major, Natural Minor, Harmonic Minor, Melodic Minor). The scale's notes will appear on the fretboard.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_27.jpg" style="width:55%;border-radius:6px;display:block;margin:8px auto;" alt="The four scale type buttons"/></div>
     </div>
 
@@ -11526,7 +11529,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 By default the oud is in <strong>right-hand</strong> mode.</p>
       <p>🔹 Tap "Left" to switch the oud to left-handed, or "Right" to switch back; the oud's shape and strings flip automatically to match exactly how you hold it.</p>
       <p>🔹 This switch is <strong>purely visual</strong> — the correct note positions and sounds never change. It works the same way for both Arabic maqamat and Western scales, and your choice stays fixed when switching between the two tabs.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-hand-en.png" alt="Hand option in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-11">
@@ -11535,7 +11538,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>In <strong>Settings</strong>, right below the hand choice, there is a <strong>Strings</strong> choice with two options: <strong>5</strong> and <strong>6</strong>; the highlighted one is the current count.</p>
       <p>🔹 By default the oud has <strong>5 strings</strong>; choosing 6 adds the sixth string, "Sharrar".</p>
       <p>🔹 Changing the count applies instantly (the page reloads automatically, then Settings opens again), and resets the selected maqam/scale to its default (while hand direction, tuning, and speed stay as they were).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-strings-en.png" alt="Strings option in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-12">
@@ -11554,13 +11557,13 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-en-14">
       <h3>15. Western Scale Chords</h3>
       <p>Besides the scales themselves, the app provides the <strong>seven chords</strong> (scale degrees) for each Western scale — the three notes making up each chord appear together on the displayed instrument, in the closest and easiest playing position.</p>
-      <p>🔹 <strong>Opening the chords list:</strong> Press the <strong>"☰ Choose from Circle"</strong> button above the displayed instrument (in the Western Scales tab), then press the <strong>"Chords"</strong> tab at the top of the menu, instead of the "Circle of Fourths and Fifths" tab.</p>
+      <p>🔹 <strong>Opening the chords list:</strong> Press the <strong>"☰ Choose from Circle"</strong> button above the displayed instrument (in the Western Scales tab), then press the <strong>"Chords"</strong> tab at the top of the menu, instead of the "Circle of Fourths &amp; Fifths" tab.</p>
       <p>🔹 <strong>Choosing the scale type:</strong> Inside the chords menu, there's a row of buttons (Major / Natural Minor / Harmonic Minor / Melodic Minor) letting you switch between the four types directly, and the chords update instantly without needing to close the menu.</p>
       <p>🔹 <strong>Choosing a chord:</strong> The seven chords appear with their degrees (I, ii, iii, IV, V, vi, vii°...) and each chord's full name (like "Do Major" or "Re Minor"). Tap any chord to select it — it plays <strong>instantly</strong> and its three notes light up on the displayed instrument: <strong>blue</strong> in their resting state, briefly turning <strong>red</strong> while the sound is actually playing, then back to blue automatically.</p>
       <p>🔹 <strong>Replaying the chord:</strong> Use the <strong>▶ Play</strong> button in the player below to hear the same chord again anytime.</p>
       <p>🔹 <strong>Hearing each note alone:</strong> You can also tap any of the three notes directly to check its sound individually, before or instead of hearing the whole chord together.</p>
       <p>🔹 <strong>Verifying your playing with the microphone:</strong> The <strong>Microphone</strong> 🎤 button below the displayed instrument works with chords too — it checks that you played the three notes one after another in ascending order by actual pitch (from the lowest-sounding note to the highest, regardless of whether it's the root, third, or fifth in theory). Full details are in the "Verifying Your Playing" section below.</p>
-      <p>🔹 <strong>Returning to the scale:</strong> Press the "Circle of Fourths and Fifths" tab at the top of the menu, or choose a new key from the circle, to return to the normal scale display on the displayed instrument.</p>
+      <p>🔹 <strong>Returning to the scale:</strong> Press the "Circle of Fourths &amp; Fifths" tab at the top of the menu, or choose a new key from the circle, to return to the normal scale display on the displayed instrument.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_35.jpg" alt="Western scale chords list" style="width:55%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
@@ -11568,7 +11571,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <h3>16. Rating the App</h3>
       <p>You can rate the app and share your opinion on its <strong>Google Play</strong> page, where your rating is seen by everyone thinking of downloading it.</p>
       <p>🔹 <strong>Opening the rating page:</strong> press the <strong>"Settings"</strong> button below the displayed instrument, then <strong>"Rate the app"</strong> (below "About us"); the app's store page opens so you can choose the stars and write your review.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-rate-en.png" alt="Rate the app in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>Have a note or suggestion?</strong> You'll find the contact links on the <strong>"About us"</strong> page inside Settings.</p>
     </div>
     <div class="help-section" id="help-sec-en-16">
@@ -11615,7 +11618,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>Not limited to a specific instrument:</strong> since the feature works by measuring the pitch picked up by your microphone, you can try it with any other instrument you own (piano, violin, guitar...), or you can even take the test using your own voice (humming or singing the target note) instead of playing an instrument — as long as the pitch you produce matches the target frequency, it will be accepted the exact same way.</p>
       <p>🔹 <strong>Where to find it:</strong> the <strong>Microphone</strong> 🎤 button is the second button in the row below the displayed instrument (beside "Favorites") — available in every mode: Arabic maqamat, Western scales, exercises, and chords too.</p>
       <p>🔹 <strong>Before you start:</strong></p>
-      <p>1. Set the "Tuning" from the menu below the player to match your real instrument's tuning (from the list, or with the − and + buttons for finer 10-cent steps) — this matters a lot, since the app compares against frequencies calculated specifically from this setting.<br>
+      <p>1. Set the "Tuning" in the player to match your real instrument's tuning (from the list, or with the − and + buttons for finer 10-cent steps) — this matters a lot, since the app compares against frequencies calculated specifically from this setting.<br>
       2. Listen to the target maqam, scale, exercise, or chord using the normal ▶ button, as many times as you need, before trying the verification.</p>
       <p>🔹 <strong>How to use it:</strong></p>
       <p>1. Tap the Microphone button — the first time, the browser will ask for microphone access; allow it.<br>
@@ -11642,7 +11645,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>A feature that lets you save any maqam together with its letter that you use often, so you can jump back to it later with one tap instead of browsing the list every time.</p>
       <p>🔹 <strong>Where to find it:</strong> the <strong>Favorites</strong> button (with a star ⭐) is the first button in the row below the displayed instrument. It stays in exactly the same place when you switch between the oud, the organ and the qanun.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-fav-en.png" alt="Favorites button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
-      <p>🔹 <strong>Adding:</strong> after choosing the maqam you want on the displayed instrument, tap the Favorites button and a small menu appears above it, then choose "➕ Add current to favorites" — a quick confirmation appears once it's saved.</p>
+      <p>🔹 <strong>Adding:</strong> after choosing the maqam you want on the displayed instrument, tap the Favorites button and a small menu appears above it, then choose "+ Add to favorites" — a quick confirmation appears once it's saved.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-menu-en.png" alt="Favorites menu above the button" style="width:200px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>Opening and jumping to one:</strong> tap the Favorites button, then choose "📂 Open favorites" to see a list of everything saved (maqam and letter for each item). Tap any item to jump straight to it on the displayed instrument; to close the window, tap "Close".</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-list-en.png" alt="Favorites window" style="width:80%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
@@ -11658,7 +11661,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>The app has a dark appearance that is easier on the eyes in low light, alongside the light appearance.</p>
       <p>🔹 <strong>Automatic:</strong> the app follows your device setting — dark if your device is in dark mode, light if it is in light mode.</p>
       <p>🔹 <strong>Dark mode switch:</strong> in <strong>Settings</strong> (the "Display" section); turn it on for the dark appearance or off for the light one, at any time, and your choice is saved on your device.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-set-dark-en.png" alt="Dark mode switch in Settings" style="width:340px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     </div>
@@ -12728,11 +12731,23 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
 #dzRow{position:absolute;z-index:6;display:none;gap:2%;direction:rtl;font-family:'Cairo',sans-serif}
 #dzRow.dz-ltr{direction:ltr}
 #dzRow .dzb{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;background:#a3d0ec;border:2px solid #3ab4e8;border-radius:12px;color:#0a2f52;font-weight:800;cursor:pointer;padding:0 4px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;line-height:1.1;white-space:nowrap;overflow:hidden}
-#dzRow .dzb:active{filter:brightness(.93)}
+#dzRow .dzb:active,#dzRow .dzb.dz-press{filter:brightness(.88);transform:scale(.96)}
+#dzRow .dzb{transition:transform .08s,filter .08s}
+#dzSet .dzs-seg button{transition:background .15s,color .15s,box-shadow .15s,transform .08s;-webkit-tap-highlight-color:transparent}
+#dzSet .dzs-seg button.dz-press:not(.on){background:rgba(43,143,214,.22);color:#0f2236;transform:scale(.95)}
+#dzSet .dzs-seg button.on.dz-press{transform:scale(.97)}
+#dzSet .dzs-sw{transition:background .18s,transform .08s;-webkit-tap-highlight-color:transparent}
+#dzSet .dzs-sw.dz-press{transform:scale(.93)}
+#dzSet .dzs-row.dz-link{transition:background .12s;-webkit-tap-highlight-color:transparent}
+#dzSet .dzs-row.dz-link.dz-press{background:#e8eef5}
+#dzSet .dzs-done{-webkit-tap-highlight-color:transparent;transition:opacity .1s}
+#dzSet .dzs-done.dz-press{opacity:.45}
+.tune-step-btn{transition:transform .08s,background .1s;-webkit-tap-highlight-color:transparent}
+.tune-step-btn.dz-press:not(:disabled){transform:scale(.9);background:#dbeaf6}
 #dzRow .dzb:focus{outline:none}#dzRow .dzb:focus-visible{outline:2px solid #0a2f52;outline-offset:1px}
 #dzRow .dzb .dzi{flex:none;display:flex;align-items:center;justify-content:center}
 #dzRow .dzb .dzi img{display:block;height:100%;width:auto}
-#dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis;line-height:1.5;padding:0 1px}
+#dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis;line-height:1.4;padding:0 1px}
 #dzRow.dz-stack .dzb{flex-direction:column;gap:0;padding:1px 2px}
 #dzRow .dzb.dz-off{opacity:.4;pointer-events:none}
 /* قائمة الدوزان بالإنجليزية تُكتب من اليسار إلى اليمين */
@@ -12869,6 +12884,15 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     var t = document.querySelector('#instrumentToggleBtn text'), raw = t ? t.textContent.trim() : '';
     var map = { 'أورغ': 'الأورغ', 'قانون': 'القانون', 'عود': 'العود' };
     var im = document.querySelector('#instrumentToggleBtn image.btnIcon'), href = im ? (im.getAttribute('href') || '') : '';
+    // أيقونة العود نفسها من التطبيق، لكن أفقية وأكبر (طلب يوسف): نديرها 90° بدل 45° ونقصّ إطارها على حجم العود
+    if (href && (raw === 'عود' || raw === 'Oud') && href.indexOf('data:image/svg+xml;utf8,') === 0) {
+      try {
+        var svgSrc = decodeURIComponent(href.slice('data:image/svg+xml;utf8,'.length))
+          .replace('rotate(45 629 1325)', 'rotate(90 629 1325)')
+          .replace('viewBox="-620 240 2310 2310"', 'viewBox="-730 640 2680 1360"');
+        return { label: EN() ? raw : (map[raw] || raw), oud: true, icon: '<img alt="" src="data:image/svg+xml;utf8,' + encodeURIComponent(svgSrc) + '">' };
+      } catch(e){}
+    }
     return { label: EN() ? raw : (map[raw] || raw), icon: href ? '<img alt="" src="' + href.replace(/"/g, '&quot;') + '">' : '' };
   }
   function refresh(){
@@ -12877,7 +12901,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     var r = L ? L.getBoundingClientRect() : null;
     if (!r || r.width < 40 || r.height < 10 || !wrap) { row.style.display = 'none'; return; }
     var w = wrap.getBoundingClientRect();
-    var stack = r.width < 520, H = stack ? Math.max(r.height, 50) : r.height, top = r.top - w.top;
+    var stack = true, H = Math.max(r.height, 50), top = r.top - w.top; // الأيقونة فوق والاسم تحته دائماً
     // نترك مسافة واضحة (10px على الأقل) بين الأزرار وحافة المشغّل
     var ap = document.querySelector('.audio-player'), apr = ap ? ap.getBoundingClientRect() : null;
     if (apr && apr.height > 0 && apr.top > r.top) {
@@ -12889,22 +12913,34 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     row.style.width = r.width + 'px'; row.style.height = H + 'px';
     row.classList.toggle('dz-ltr', EN());
     row.classList.toggle('dz-stack', stack);
-    var fs = stack ? Math.max(10, Math.min(13, H * 0.21)) : Math.max(12, Math.min(16, H * 0.33, r.width / 5 / 7.5));
+    var fs = Math.max(10, Math.min(17, H * 0.21));
     row.style.fontSize = fs + 'px';
-    var ih = stack ? H * 0.3 : H * 0.46;
+    var ih0 = stack ? H * 0.48 : H * 0.6;
     var star = document.querySelector('#favBtn img.btnIcon'), starSrc = star ? star.getAttribute('src') : '';
-    setBtn(B.fav, starSrc ? '<img alt="" src="' + starSrc.replace(/"/g, '&quot;') + '">' : '⭐', T('المفضلة', 'Favorites'), ih);
-    setBtn(B.mic, '<span style="font-size:' + (ih * 0.85) + 'px;line-height:1">🎤</span>', T('الميكروفون', 'Microphone'), ih);
-    var ii = instInfo(); setBtn(B.inst, ii.icon, ii.label, ih * (stack ? 0.9 : 0.85));
-    setBtn(B.help, '<span style="font-weight:900;font-size:' + (ih * 1.0) + 'px;line-height:1">' + T('؟', '?') + '</span>', T('الشرح', 'Help'), ih);
-    setBtn(B.set, '<span style="display:block;width:' + ih * 0.9 + 'px;height:' + ih * 0.9 + 'px">' + GEAR + '</span>', T('الإعدادات', 'Settings'), ih);
-    // لو أطول اسم لا يتسع في زره (مثل Microphone على الجوال العمودي) نصغّر خط الصف كله بالتساوي
-    var lbls = row.querySelectorAll('.dzl'), f = fs;
-    for (var k = 0; k < 8; k++) {
-      var over = false;
-      for (var j = 0; j < lbls.length; j++) if (lbls[j].scrollWidth > lbls[j].clientWidth + 0.5) { over = true; break; }
-      if (!over || f <= 8.5) break;
-      f -= 0.75; row.style.fontSize = f + 'px';
+    var ii = instInfo();
+    function applyIcons(ih){
+      setBtn(B.fav, starSrc ? '<img alt="" src="' + starSrc.replace(/"/g, '&quot;') + '">' : '⭐', T('المفضلة', 'Favorites'), ih);
+      setBtn(B.mic, '<span style="font-size:' + (ih * 0.95) + 'px;line-height:1">🎤</span>', T('الميكروفون', 'Microphone'), ih);
+      setBtn(B.inst, ii.icon, ii.label, ii.oud ? ih * 1.05 : ih * 0.92);
+      setBtn(B.help, '<span style="font-weight:900;font-size:' + (ih * 1.0) + 'px;line-height:1">' + T('؟', '?') + '</span>', T('الشرح', 'Help'), ih);
+      setBtn(B.set, '<span style="display:block;width:' + ih * 0.95 + 'px;height:' + ih * 0.95 + 'px">' + GEAR + '</span>', T('الإعدادات', 'Settings'), ih);
+    }
+    // إذا لم يتسع اسم في زره: في الصف الأفقي نصغّر الأيقونات قليلاً أولاً، ثم الخط بالتساوي.
+    // نحفظ النتيجة لنفس المقاس حتى لا تُعاد الأيقونات كل مرة (فلا وميض)
+    var lbls = row.querySelectorAll('.dzl');
+    var anyOver = function(){ for (var j = 0; j < lbls.length; j++) if (lbls[j].scrollWidth > lbls[j].clientWidth + 0.5) return true; return false; };
+    var key = [Math.round(r.width), Math.round(H), EN() ? 1 : 0, ii.label, stack ? 1 : 0, (document.fonts && document.fonts.status) || ''].join('|');
+    if (row._fitKey === key) { applyIcons(row._fitIh); row.style.fontSize = row._fitFs + 'px'; }
+    else {
+      var ih = ih0, f = fs;
+      applyIcons(ih);
+      for (var k = 0; k < 16; k++) {
+        if (!anyOver()) break;
+        if (!stack && ih > ih0 * 0.74) { ih *= 0.92; applyIcons(ih); continue; }
+        if (f <= 8.5) break;
+        f -= 0.75; row.style.fontSize = f + 'px';
+      }
+      row._fitKey = key; row._fitIh = ih; row._fitFs = f;
     }
     var fb = $('favBtn'); B.fav.classList.toggle('dz-off', !!(fb && (fb.disabled || fb.classList.contains('fav-disabled'))));
     var mb = $('micVerifyHtmlBtn');
@@ -12917,12 +12953,45 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   /* ===== صفحة الإعدادات ===== */
   var S = $('dzSet');
   function organ(){ var s = $('shared-oudSvg'); return !!(s && s.classList.contains('organ-mode')); }
-  function seg(opts, on, onPick){
-    var d = document.createElement('div'); d.className = 'dzs-seg';
-    opts.forEach(function(t, i){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (i === on) b.className = 'on'; b.addEventListener('click', function(){ if (i !== on) onPick(i); }); d.appendChild(b); });
+  /* حالة كل خيار تُقرأ من التطبيق نفسه، وتُحدَّث العناصر في مكانها (بلا إعادة بناء الصفحة، فلا وميض) */
+  var STATE = {
+    hand: function(){ return document.body.classList.contains('hand-left-mode') ? 1 : 0; },
+    strings: function(){ return window.oudCurrentStringCount === 6 ? 1 : 0; },
+    notes: function(){ return window.oudNoteSystem === 'letter' ? 1 : 0; },
+    dark: function(){ return (window.oudTheme && window.oudTheme.effective() === 'dark') ? 1 : 0; },
+    lang: function(){ return EN() ? 1 : 0; }
+  };
+  function setSeg(d, v){ Array.prototype.forEach.call(d.children, function(b, i){ b.classList.toggle('on', i === v); }); }
+  function seg(key, opts, onPick){
+    var d = document.createElement('div'); d.className = 'dzs-seg'; d.dataset.key = key;
+    opts.forEach(function(t, i){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', function(){ if (b.classList.contains('on')) return; setSeg(d, i); onPick(i); syncSoon(); });
+      d.appendChild(b);
+    });
+    setSeg(d, STATE[key]());
     return d;
   }
-  function sw(on, onTap){ var b = document.createElement('button'); b.type = 'button'; b.className = 'dzs-sw' + (on ? ' on' : ''); b.innerHTML = '<i></i>'; b.addEventListener('click', onTap); return b; }
+  function sw(key, onTap){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'dzs-sw'; b.dataset.key = key; b.innerHTML = '<i></i>';
+    b.classList.toggle('on', !!STATE[key]());
+    b.addEventListener('click', function(){ b.classList.toggle('on'); onTap(); syncSoon(); });
+    return b;
+  }
+  function syncSettings(){
+    if (!S.classList.contains('open')) return;
+    S.querySelectorAll('[data-key]').forEach(function(el){
+      var v = STATE[el.dataset.key]();
+      if (el.classList.contains('dzs-seg')) setSeg(el, v); else el.classList.toggle('on', !!v);
+    });
+    var org = organ(), ns = $('noteSystemToggleBtn'), nsOff = !ns || ns.classList.contains('ns-off');
+    S.querySelectorAll('[data-org]').forEach(function(r){
+      r.classList.toggle('dz-dis', org);
+      var sp = r.querySelector('.dzs-txt span'); if (sp) sp.textContent = org ? T('غير متاح في الأورغ والقانون.', 'Not available for organ and qanun.') : (r.dataset.sub || '');
+    });
+    var nr = S.querySelector('[data-ns]'); if (nr) nr.classList.toggle('dz-dis', nsOff);
+  }
+  function syncSoon(){ [60, 250, 700].forEach(function(ms){ setTimeout(syncSettings, ms); }); }
   function rowEl(tileBg, tileHtml, title, sub, ctrl, opts){
     var r = document.createElement('div'); r.className = 'dzs-row' + (opts && opts.link ? ' dz-link' : '') + (opts && opts.dis ? ' dz-dis' : '');
     r.innerHTML = '<div class="dzs-tile" style="background:' + tileBg + '">' + tileHtml + '</div><div class="dzs-txt"><b></b>' + (sub ? '<span></span>' : '') + '</div>';
@@ -12940,7 +13009,6 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
     star: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff"/></svg>'
   };
-  function later(){ setTimeout(renderSettings, 120); setTimeout(renderSettings, 500); }
   function renderSettings(){
     if (!S.classList.contains('open')) return;
     var en = EN(), org = organ();
@@ -12954,27 +13022,26 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     id.querySelector('b').textContent = T('عود ومقامات', 'Oud & Maqamat');
     id.querySelector('span').textContent = T('المقامات العربية والسلالم الغربية', 'Arabic maqamat & Western scales');
     A.appendChild(id);
-    var left = document.body.classList.contains('hand-left-mode');
-    var n = window.oudCurrentStringCount === 6 ? 1 : 0;
-    var ns = $('noteSystemToggleBtn'), nsOff = !ns || ns.classList.contains('ns-off'), letter = window.oudNoteSystem === 'letter';
-    var orgNote = org ? T('غير متاح في الأورغ والقانون.', 'Not available for organ and qanun.') : '';
-    A.appendChild(card(T('العزف', 'Playing'), [
-      rowEl('#7a5af5', ICO.hand, T('اليد', 'Hand'), orgNote || T('للعزف باليد اليسرى يُقلب الزند.', 'For left-handed players, flips the neck.'),
-        seg([T('يمين', 'Right'), T('يسار', 'Left')], left ? 1 : 0, function(){ click($('handToggleBtn')); later(); }), { dis: org }),
-      rowEl('#e08a2e', ICO.str, T('عدد الأوتار', 'Strings'), orgNote,
-        seg(['5', '6'], n, function(){ reopenAfterReload(); click($('stringCountBtn')); later(); }), { dis: org }),
-      rowEl('#2b8fd6', '<span>' + T('دو', 'Do') + '</span>', T('أسماء النغمات', 'Note names'), '',
-        seg([T('دو ري مي', 'Do Re Mi'), 'C D E'], letter ? 1 : 0, function(){ click(ns); later(); }), { dis: nsOff })
-    ]));
-    var dark = !!(window.oudTheme && window.oudTheme.effective() === 'dark');
+    var handSub = T('للعزف باليد اليسرى يُقلب الزند.', 'For left-handed players, flips the neck.');
+    var rHand = rowEl('#7a5af5', ICO.hand, T('اليد', 'Hand'), handSub,
+        seg('hand', [T('يمين', 'Right'), T('يسار', 'Left')], function(){ click($('handToggleBtn')); }));
+    rHand.dataset.org = '1'; rHand.dataset.sub = handSub;
+    var rStr = rowEl('#e08a2e', ICO.str, T('عدد الأوتار', 'Strings'), ' ',
+        seg('strings', ['5', '6'], function(){ reopenAfterReload(); click($('stringCountBtn')); }));
+    rStr.dataset.org = '1'; rStr.dataset.sub = '';
+    var rNs = rowEl('#2b8fd6', '<span>' + T('دو', 'Do') + '</span>', T('أسماء النغمات', 'Note names'), '',
+        seg('notes', [T('دو ري مي', 'Do Re Mi'), 'C D E'], function(){ click($('noteSystemToggleBtn')); }));
+    rNs.dataset.ns = '1';
+    A.appendChild(card(T('العزف', 'Playing'), [rHand, rStr, rNs]));
     Bc.appendChild(card(T('العرض', 'Display'), [
-      rowEl('#38465f', ICO.moon, T('الوضع الداكن', 'Dark mode'), '', sw(dark, function(){ click($('svgThemeBtn')); later(); })),
-      rowEl('#1fa37a', ICO.globe, T('اللغة', 'Language'), '', seg(['العربية', 'English'], en ? 1 : 0, function(){ reopenAfterReload(); click($('langToggleBtn')); }))
+      rowEl('#38465f', ICO.moon, T('الوضع الداكن', 'Dark mode'), '', sw('dark', function(){ click($('svgThemeBtn')); })),
+      rowEl('#1fa37a', ICO.globe, T('اللغة', 'Language'), '', seg('lang', ['العربية', 'English'], function(){ reopenAfterReload(); click($('langToggleBtn')); }))
     ]));
     Bc.appendChild(card(T('عن التطبيق', 'About'), [
       rowEl('#5b8def', ICO.info, T('من نحن', 'About us'), '', null, { link: function(){ closeSettings(); click($('svgContactBtn')); } }),
       rowEl('#e5484d', ICO.star, T('قيّم التطبيق', 'Rate the app'), '', null, { link: function(){ closeSettings(); window.openRatingModal(); } })
     ]));
+    syncSettings();
   }
   function openSettings(){ if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback(); S.classList.add('open'); renderSettings(); }
   function closeSettings(){ S.classList.remove('open'); S.innerHTML = ''; setTimeout(refresh, 50); }
@@ -12984,7 +13051,20 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   window.openRatingModal = function(){ try { window.open(PLAY_URL, '_blank', 'noopener'); } catch(e){ location.href = PLAY_URL; } };
   /* تغيير عدد الأوتار أو اللغة يعيد تحميل الصفحة؛ نعيد فتح الإعدادات بعده ليبقى المستخدم حيث كان */
   function reopenAfterReload(){ try { sessionStorage.setItem('dzReopenSettings', '1'); } catch(e){} }
-  try { if (sessionStorage.getItem('dzReopenSettings') === '1') { sessionStorage.removeItem('dzReopenSettings'); setTimeout(openSettings, 600); } } catch(e){}
+  try { if (sessionStorage.getItem('dzReopenSettings') === '1') {
+    sessionStorage.removeItem('dzReopenSettings');
+    S.classList.add('open'); renderSettings();
+    document.documentElement.classList.remove('dz-reopen', 'dz-reopen-dark');
+    [300, 900, 1800, 3000].forEach(function(ms){ setTimeout(syncSettings, ms); });
+  } } catch(e){ document.documentElement.classList.remove('dz-reopen', 'dz-reopen-dark'); }
+  setTimeout(function(){ document.documentElement.classList.remove('dz-reopen', 'dz-reopen-dark'); }, 4000); // طبقة أمان
+
+  /* تأثير الضغط: يظهر فوراً عند لمس أي زر من الأزرار الجديدة (لا ننتظر انتهاء اللمس) */
+  var PRESS_SEL = '#dzRow .dzb, #dzSet button, #dzSet .dzs-row.dz-link, .tune-step-btn';
+  function pressOn(e){ var t = e.target.closest && e.target.closest(PRESS_SEL); if (t) { t.classList.add('dz-press'); } }
+  function pressOff(){ document.querySelectorAll('.dz-press').forEach(function(el){ setTimeout(function(){ el.classList.remove('dz-press'); }, 90); }); }
+  document.addEventListener('pointerdown', pressOn, true);
+  ['pointerup', 'pointercancel', 'pointerleave', 'scroll'].forEach(function(ev){ document.addEventListener(ev, pressOff, true); });
 
   /* ===== المشغّل: ترتيب أوضح ===== */
   function arrangePlayer(){
@@ -13025,7 +13105,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
       '.custom-select-option{color:#eef6fd}', '.custom-select-option.selected{background:#24475d}',
       '.exercise-new-btn:disabled{background:#2a333b;color:#b4c1cd}', '.exercise-mode-toggle{color:#e6f0f9}',
       '.tuning-row label{color:#eef3f8}', '.audio-time{color:#e0e6ec}', '.speed-bpm-value{color:#eef3f8}', '.tuning-select{color:#f2f6fa}',
-      '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#c2ccd6}', '#dzSet .dzs-seg button{color:#d3dbe3}', '#dzSet .dzs-chev{color:#c2ccd6}'
+      '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#c2ccd6}', '#dzSet .dzs-row.dz-link.dz-press{background:#2a2f35}', '#dzSet .dzs-seg button.dz-press:not(.on){background:rgba(95,176,236,.28);color:#fff}', '.tune-step-btn.dz-press{background:#26394a}', '#dzSet .dzs-seg button{color:#d3dbe3}', '#dzSet .dzs-chev{color:#c2ccd6}'
     ];
     // نرفع الأولوية (html body + !important) لأن ورقة الداكن تأتي قبل قواعد الواجهة الجديدة
     st.textContent += '\n' + rules.map(function(r){ var i = r.indexOf('{'); var sel = r.slice(0, i).split(',').map(function(x){ return 'html body ' + x.trim(); }).join(','); var body = r.slice(i + 1, -1).split(';').filter(Boolean).map(function(d){ return d + ' !important'; }).join(';'); return sel + '{' + body + '}'; }).join('\n');
