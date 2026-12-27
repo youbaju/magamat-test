@@ -13172,7 +13172,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     var rules = [
       '#dzRow .dzb{background:#264050;border-color:#3ab4e8;color:#e6eefa}', '#dzRow .dzb.dz-listen{background:#5a2a2a;border-color:#e74c3c}',
       '#dzSet{background:#121212;color:#e8e8e8}', '#dzSet .dzs-head{background:#1a1a1a;border-color:#2c2c2c}',
-      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
+      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '#micCustomNotice{background:#26221c;color:#f3ead9;border-color:#c9a14a}', '#micCustomNoticeText{color:#f3ead9}', '#micCustomNoticeClose{color:#e0c58a}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
       '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#9aa6b2}', '#dzSet .dzs-seg button:not(.on){background:#2a3139;border-color:#6b7b8b}',
       '#dzSet .dzs-seg button{color:#b5bec8}', '#dzSet .dzs-seg button.on{background:#2b8fd6;color:#fff;box-shadow:none}',
       '#dzSet .dzs-sw{background:#3a424b}', '#dzSet .dzs-sw.on{background:#2b8fd6}', '#dzSet .dzs-done{color:#5fb0ec}',
@@ -13284,7 +13284,9 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   }
   /* الميكروفون: عند عزف النغمة صحيحة تومض علامتها خضراء لحظة، وعند الخطأ حمراء، ثم تعود العلامة الصفراء للنغمة المطلوبة */
   var GRN = /#1B7A3D|orGrn|qGrn/i, prevG = null, prevM = null, prevW = null, flashes = [], FLASH_MS = 750;
-  function posKey(r){ return Math.round(r.left / 4) + ',' + Math.round(r.top / 4); }
+  function posKey(r){ return Math.round((r.left + r.width / 2) / 10) + ',' + Math.round((r.top + r.height / 2) / 10); } // مركز النغمة (لا يتغير بتغيّر سماكة إطارها)
+  var lastRed = {};
+  function addFlash(f){ flashes = [f]; } // وميض واحد فقط في كل لحظة: الأحدث يحل محل ما قبله (لا تراكب ولا تذبذب)
   function noteObj(g, e, r, kind){
     var pts = partsIn(g, e, r); if (!pts.length) return null;
     return { kind: kind, yel: kind === 'Y', x: r.left + r.width / 2, top: r.top, parts: pts, pk: posKey(r),
@@ -13308,7 +13310,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     // نغمات صارت خضراء الآن (عزفها المستخدم صحيحة) — نتجاهل التغيّر الجماعي (إعادة ضبط أو اكتمال المقام)
     if (prevG) {
       var newG = Object.keys(greens).filter(function(k2){ return !prevG[k2]; });
-      if (newG.length && newG.length <= 2) newG.forEach(function(k2){ flashes.push({ g: greens[k2].g, e: greens[k2].e, kind: 'G', until: now + FLASH_MS }); });
+      if (newG.length && newG.length <= 2) newG.forEach(function(k2){ addFlash({ g: greens[k2].g, e: greens[k2].e, kind: 'G', until: now + FLASH_MS }); });
     }
     // نغمة عُزفت خطأً (يلوّن التطبيق خانتها على الزند بالأحمر الداكن): نومضها بالأحمر في الآلة المعروضة
     var wrongs = {}, oudL = document.getElementById('oudNotesLayer');
@@ -13321,7 +13323,11 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
         var a2 = g.querySelectorAll('rect,path,polygon');
         for (var q2 = 0; q2 < a2.length; q2++) { var pg = a2[q2].parentNode; if (pg && pg._oudRect === src) { tgt = a2[q2]; tg = g; break; } }
       });
-      if (tgt && vis(tgt)) flashes.push({ g: tg, e: tgt, kind: 'X', until: now + FLASH_MS });
+      if (tgt && vis(tgt)) {
+        // الميكروفون قد يقرأ النغمة خطأً لحظات متتالية أثناء اهتزاز الوتر: نومض الأحمر مرة واحدة لكل نغمة خلال ثانية ونصف
+        var rk = posKey(tgt.getBoundingClientRect());
+        if (!lastRed[rk] || now - lastRed[rk] > 1500) { lastRed[rk] = now; if (!flashes.some(function(f0){ return f0.kind === 'G'; })) addFlash({ g: tg, e: tgt, kind: 'X', until: now + 600 }); }
+      }
     });
     prevW = wrongs;
     if (false) {
