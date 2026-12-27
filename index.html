@@ -11971,6 +11971,7 @@ function doRender() {
   function strokeFor(nt) { if (nt.fill === '#ffe100') return '#6b5300'; if (nt.fill === '#1B7A3D') return '#04230f'; return nt.cur ? '#5e1414' : '#06214a'; }
   const marks = [];
   function markFor(g0, nt, cx, cy) {
+    return; // علامتا ✓ و✗ أُلغيتا: لون الخانة والعلامة الكبيرة (أصفر/أخضر/أحمر) يكفيان
     if (!nt.mark) return;
     const g = mk('g', {}, root); marks.push(g);
     mk('circle', { cx, cy, r: 15, fill: nt.mark.ok ? '#1B7A3D' : '#c0392b', stroke: '#fff', 'stroke-width': 2.5, 'pointer-events': 'none' }, g);
@@ -11989,6 +11990,7 @@ function doRender() {
     const midi = Object.keys(widx).map(Number).find(m => widx[m] === wi);
     const nt = litMap.get(midi), x = kx0 + i * kw;
     const g = mk('g', { class: 'okey' + (nt ? '' : ' off') + (nt && nt.fill === '#ffe100' ? ' oyel' : '') }, keys);
+    if (nt) g._oudRect = nt.rect; // ربط المفتاح بنغمته على الزند (لعلامة اسم النغمة)
     mk('rect', { x: x + 1, y: ky, width: kw - 2, height: kh, rx: 3, fill: nt ? fillFor(nt) : 'url(#orWhite)', stroke: nt ? strokeFor(nt) : '#8a8a8a', 'stroke-width': nt ? 3 : 1.2 }, g);
     if (nt) {
       ring(g, x + .5, ky, kw - 1, kh, nt);
@@ -12008,6 +12010,7 @@ function doRender() {
       const bm = midi + 1, nt = litMap.get(bm);
       const bw = kw * .62, bx = kx0 + (i + 1) * kw - bw / 2, bh = kh * .62;
       const g = mk('g', { class: 'okey blk' + (nt ? '' : ' off') + (nt && nt.fill === '#ffe100' ? ' oyel' : '') }, keys);
+      if (nt) g._oudRect = nt.rect;
       mk('rect', { x: bx, y: ky, width: bw, height: bh, rx: 2.5, fill: nt ? fillFor(nt) : 'url(#orBlack)', stroke: nt ? strokeFor(nt) : '#000', 'stroke-width': nt ? 3 : 1.2 }, g);
       if (nt) {
         ring(g, bx, ky, bw, bh, nt);
@@ -12195,7 +12198,7 @@ function renderQanun() {
     // مستطيل النغمة
     const g = mk('g', { class: 'qpill' }, root);
     if (cnt) {
-      const nt = cnt;
+      const nt = cnt; g._oudRect = nt.rect;
       const pillXr = Dx - (y - pillH / 2 - top) * slope + 6 * k * Math.sqrt(1 + slope * slope) + 16 * k;   // المستطيل يتبع ميل الخط الفاصل بفراغ ثابت عنه
       mk('rect', { x: pillXr, y: y - pillH / 2, width: pillW, height: pillH, rx: 5 * k, fill: fillFor(nt), stroke: strokeFor(nt), 'stroke-width': 1.5 * k }, g);
       lbl(g, nt, pillXr + pillW / 2, y, pillW - 10 * k, pillH - 3 * k, chord ? clay : src);
@@ -12888,6 +12891,8 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
 #dzSet .dzs-head{background:#fff!important;border-bottom-color:#d3dbe4!important}
 /* الجوال الأفقي فقط: اسم السلم فوق أزرار الأنواع محذوف (يبقى في العمودي لأن الأزرار هناك بعيدة عن زر الدليل)؛ زر الدليل يعرض الاسم نفسه، فتتسع المسافة بين الأزرار والآلة */
 @media (orientation:landscape) and (max-height:540px){#cSelectionSummary .now-playing{display:none!important}}
+/* علامتا ✓ و✗ الصغيرتان في الميكروفون: أُلغيتا، فلون الخانة والعلامة الكبيرة يكفيان */
+#shared-oudSvg .mic-result-mark{display:none!important}
 </style>
 <div id="dzSet" role="dialog" aria-modal="true"></div>
 <script>
@@ -13238,6 +13243,8 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     for (var i = 0; i < els.length; i++) {
       var t = els[i]; if (t === rect || !vis(t)) continue;
       if (t.tagName.toLowerCase() === 'text' && !t.textContent.trim()) continue;
+      if (t.tagName.toLowerCase() === 'text' && /[✓✗]/.test(t.textContent)) continue; // علامة الصح/الخطأ ليست جزءاً من اسم النغمة
+      if (t.classList && t.classList.contains('mic-result-mark')) continue;
       if (t.tagName.toLowerCase() === 'g' && (t.querySelector('rect') || t.querySelector('text'))) continue;
       var b = t.getBoundingClientRect(); if (b.width < 1 || b.height < 1) continue;
       var tx = b.left + b.width / 2, ty = b.top + b.height / 2;
@@ -13276,7 +13283,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     return sv;
   }
   /* الميكروفون: عند عزف النغمة صحيحة تومض علامتها خضراء لحظة، وعند الخطأ حمراء، ثم تعود العلامة الصفراء للنغمة المطلوبة */
-  var GRN = /#1B7A3D|orGrn|qGrn/i, prevG = null, prevM = null, flashes = [], FLASH_MS = 750;
+  var GRN = /#1B7A3D|orGrn|qGrn/i, prevG = null, prevM = null, prevW = null, flashes = [], FLASH_MS = 750;
   function posKey(r){ return Math.round(r.left / 4) + ',' + Math.round(r.top / 4); }
   function noteObj(g, e, r, kind){
     var pts = partsIn(g, e, r); if (!pts.length) return null;
@@ -13303,8 +13310,21 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
       var newG = Object.keys(greens).filter(function(k2){ return !prevG[k2]; });
       if (newG.length && newG.length <= 2) newG.forEach(function(k2){ flashes.push({ g: greens[k2].g, e: greens[k2].e, kind: 'G', until: now + FLASH_MS }); });
     }
-    // علامة ✗ حمراء جديدة: نومض النغمة القريبة منها بالأحمر
-    if (prevM) {
+    // نغمة عُزفت خطأً (يلوّن التطبيق خانتها على الزند بالأحمر الداكن): نومضها بالأحمر في الآلة المعروضة
+    var wrongs = {}, oudL = document.getElementById('oudNotesLayer');
+    if (oudL) oudL.querySelectorAll('rect[data-scale-idx]').forEach(function(r0){ if ((r0.getAttribute('fill') || '').toLowerCase() === '#c0392b') wrongs[r0.getAttribute('data-scale-idx')] = r0; });
+    if (prevW) Object.keys(wrongs).filter(function(k4){ return !prevW[k4]; }).forEach(function(k4){
+      var src = wrongs[k4], tgt = null, tg = null;
+      L.forEach(function(g){
+        if (tgt) return;
+        if (g.contains(src)) { tgt = src; tg = g; return; }
+        var a2 = g.querySelectorAll('rect,path,polygon');
+        for (var q2 = 0; q2 < a2.length; q2++) { var pg = a2[q2].parentNode; if (pg && pg._oudRect === src) { tgt = a2[q2]; tg = g; break; } }
+      });
+      if (tgt && vis(tgt)) flashes.push({ g: tg, e: tgt, kind: 'X', until: now + FLASH_MS });
+    });
+    prevW = wrongs;
+    if (false) {
       Object.keys(marks).filter(function(k3){ return !prevM[k3]; }).forEach(function(k3){
         var m = marks[k3], best = null, bd = 1e9, mx = m.r.left + m.r.width / 2, my = m.r.top + m.r.height / 2, sh = m.g.querySelectorAll('rect,path,polygon');
         for (var q = 0; q < sh.length; q++) { var rr = sh[q].getBoundingClientRect(); if (rr.width < 6 || rr.height < 6 || rr.width > 200 || !vis(sh[q])) continue; var d = Math.abs(rr.left + rr.width / 2 - mx) + Math.abs(rr.top + rr.height / 2 - my); if (d < bd) { bd = d; best = sh[q]; } }
