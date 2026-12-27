@@ -2631,42 +2631,7 @@ window.wireCustomSelect = wireCustomSelect;
 </div>
 
 <!-- ===== مودال التقييم ===== -->
-<div class="maqam-guide-modal" id="ratingModal" style="display:none">
-  <div class="maqam-guide-container" style="max-width:420px;">
-    <div style="text-align:left;margin-bottom:0;">
-      <button class="mit-close" id="ratingModalClose">✕</button>
-    </div>
-    <h3 style="text-align:center;font-family:'Cairo',sans-serif;color:#2b1608;margin:0 0 2px;font-size:1.3rem;font-weight:800;">قيّم التطبيق</h3>
-    <p style="text-align:center;color:#666;font-size:.9rem;margin:0 0 6px;font-family:'Cairo',sans-serif;font-weight:600;">رأيك يهمنا ويساعد الآخرين</p>
 
-    <div id="ratingSplitWrap" style="display:flex;flex-direction:column;">
-      <div id="ratingColLeft" style="flex:1;min-width:0;">
-        <div id="ratingThankYou" style="display:none;text-align:center;color:#1f7a4d;font-weight:800;font-size:1rem;margin-bottom:6px;background:#eafbf1;border-radius:10px;padding:7px;font-family:'Cairo',sans-serif;">✅ شكراً على تقييمك!</div>
-        <div id="ratingLoadingMsg" style="text-align:center;color:#777;font-size:.85rem;margin-bottom:5px;font-family:'Cairo',sans-serif;font-weight:600;">جاري تحميل التقييمات...</div>
-
-        <div id="ratingStarsWrap" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <div id="ratingStarsRow" style="display:flex;justify-content:center;gap:8px;margin-bottom:0;"></div>
-          <button type="button" id="ratingConfirmBtn" disabled style="display:block;margin:0;padding:5px 12px;background:#bbb;color:#fff;border:none;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.7rem;cursor:not-allowed;transition:background .15s;white-space:nowrap;">✓ تأكيد التقييم</button>
-        </div>
-        <div id="ratingStarsHint" style="text-align:center;color:#777;font-size:.85rem;margin-bottom:6px;font-family:'Cairo',sans-serif;font-weight:600;display:none;">اضغط على النجوم لاختيار تقييمك</div>
-      </div>
-
-      <div id="ratingColRight" style="flex:1;min-width:0;">
-        <a href="#" id="ratingContactLink" style="display:block;text-align:center;margin-top:2px;padding:7px;background:#eaf6fc;border:1.5px solid #3ab4e8;border-radius:10px;color:#1a5fa8;font-weight:700;text-decoration:none;font-size:.9rem;font-family:'Cairo',sans-serif;">عندك ملاحظة أو اقتراح؟ تواصل معنا 💬</a>
-
-        <div style="border-top:1px solid #eee;margin:6px 0;"></div>
-
-        <div id="ratingAverageDisplay" style="display:none;text-align:center;background:#fdf6ec;border-radius:12px;padding:7px 10px;flex-direction:column;align-items:center;gap:0;">
-          <div style="display:flex;align-items:center;justify-content:center;gap:9px;">
-            <span id="ratingAvgNumber" style="font-size:1.9rem;font-weight:400;color:#2b1608;font-family:'Segoe UI',Arial,Helvetica,sans-serif;line-height:1.4;display:inline-block;">-</span>
-            <span id="ratingAvgStars" style="color:#f0ad2e;font-size:1.2rem;"></span>
-          </div>
-          <span id="ratingAvgCount" style="color:#555;font-size:.85rem;font-family:'Cairo',sans-serif;font-weight:700;"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <style>
   /* بالشاشات القصيرة جداً (وضع أفقي بالجوال)، نرفع المحتوى لأعلى الشاشة تماماً ونضغط كل المسافات والخطوط أكثر */
@@ -8424,23 +8389,23 @@ window.wxResume = wxResume;
         if (!window.state) return;
         const curW = currentWesternFav(kindNow);
         const listW = loadFav(kindNow);
-        if (listW.some(f => wFavEquals(kindNow, f, curW))) { showFavToast(isEn ? 'Already saved to favorites' : 'محفوظة مسبقاً بالمفضلة'); return; }
+        if (listW.some(f => wFavEquals(kindNow, f, curW))) { showFavToast(isEn ? 'Already saved to favorites' : 'محفوظة مسبقاً في المفضلة'); return; }
         listW.push(curW);
-        showFavToast(saveFav(kindNow, listW) ? (isEn ? '✅ Added to favorites' : '✅ تمت الإضافة للمفضلة') : (isEn ? '⚠️ Could not add, please try again' : '⚠️ تعذّرت الإضافة، جرّب مرة ثانية'));
+        showFavToast(saveFav(kindNow, listW) ? (isEn ? '✅ Added to favorites' : '✅ تمت الإضافة إلى المفضلة') : (isEn ? '⚠️ Could not add, please try again' : '⚠️ تعذّرت الإضافة، حاول مرة أخرى'));
         return;
       }
       const current = { fasila: currentFasila, maqam: maqamSelect.value, harf: harfSelect.value };
       const list = loadArFavorites();
       if (list.some(f => favEquals(f, current))) {
-        showFavToast(isEn ? 'Already saved to favorites' : 'محفوظة مسبقاً بالمفضلة');
+        showFavToast(isEn ? 'Already saved to favorites' : 'محفوظة مسبقاً في المفضلة');
         return;
       }
       list.push(current);
       const savedOk = saveArFavorites(list);
       if (savedOk) {
-        showFavToast(isEn ? '✅ Added to favorites' : '✅ تمت الإضافة للمفضلة');
+        showFavToast(isEn ? '✅ Added to favorites' : '✅ تمت الإضافة إلى المفضلة');
       } else {
-        showFavToast(isEn ? '⚠️ Could not add, please try again' : '⚠️ تعذّرت الإضافة، جرّب مرة ثانية');
+        showFavToast(isEn ? '⚠️ Could not add, please try again' : '⚠️ تعذّرت الإضافة، حاول مرة أخرى');
       }
     }
     // أحجام واجهة المفضلة تتبع نوع الجهاز: صغيرة بالجوال، أكبر بالآيباد والكمبيوتر (12px كانت صغيرة جداً هناك)
@@ -8494,9 +8459,9 @@ window.wxResume = wxResume;
         + ' top:' + (rect.bottom + 6) + 'px; ' + ('left:' + rect.left + 'px;');
       const opt1 = document.createElement('div');
       const kindMenu = favKind();
-      opt1.textContent = kindMenu === 'ch' ? (isEn ? '➕ Add current chord to favorites' : '➕ إضافة الكورد الحالي للمفضلة')
-        : (kindMenu === 'sc' ? (isEn ? '➕ Add current scale to favorites' : '➕ إضافة السلم الحالي للمفضلة')
-        : (isEn ? '➕ Add current to favorites' : '➕ إضافة الحالي للمفضلة'));
+      opt1.textContent = kindMenu === 'ch' ? (isEn ? '➕ Add current chord to favorites' : '➕ إضافة الكورد الحالي إلى المفضلة')
+        : (kindMenu === 'sc' ? (isEn ? '➕ Add current scale to favorites' : '➕ إضافة السلم الحالي إلى المفضلة')
+        : (isEn ? '➕ Add current to favorites' : '➕ إضافة الحالي إلى المفضلة'));
       opt1.style.cssText = 'padding:' + favPx(10, 13) + 'px ' + favPx(12, 16) + 'px; cursor:pointer; border-bottom:1px solid #3ab4e8; font-size:' + favPx(13, 16) + 'px; color:#1a5fa8;';
       opt1.addEventListener('mouseenter', () => { opt1.style.background = '#d8eefb'; });
       opt1.addEventListener('mouseleave', () => { opt1.style.background = ''; });
@@ -8678,9 +8643,12 @@ window.wxResume = wxResume;
           del.addEventListener('mouseleave', () => { del.style.background = '#e74c3c'; });
           del.addEventListener('click', (e) => {
             e.stopPropagation();
-            saveFav(kind, loadFav(kind).filter((x, i) => kind === 'ar' ? !favEquals(x, fav) : i !== idx));
-            closeFavList();
-            openFavList(kind);
+            // رسالة تأكيد قبل الحذف (مثل دوزنها): الحذف نهائي ولا يمكن التراجع عنه
+            favConfirmDelete(wrap, cellTexts.join(' – '), isEn, () => {
+              saveFav(kind, loadFav(kind).filter((x, i) => kind === 'ar' ? !favEquals(x, fav) : i !== idx));
+              closeFavList();
+              openFavList(kind);
+            });
           });
           delTd.appendChild(del);
           tr.appendChild(delTd);
@@ -8693,6 +8661,28 @@ window.wxResume = wxResume;
       wrap.addEventListener('click', (e) => { if (e.target === wrap) closeFavList(); });
       document.body.appendChild(wrap);
       favListOverlay = wrap;
+    }
+    function favConfirmDelete(host, label, isEn, onYes) {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;direction:' + (isEn ? 'ltr' : 'rtl') + ';font-family:Cairo,sans-serif;';
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border:1.5px solid #3ab4e8;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);width:100%;max-width:360px;padding:16px 16px 14px;box-sizing:border-box;text-align:center;';
+      const t = document.createElement('div');
+      t.textContent = isEn ? ('Delete “' + label + '” from favorites?') : ('حذف «' + label + '» من المفضلة؟');
+      t.style.cssText = 'font-weight:800;font-size:16px;color:#1a8abf;line-height:1.6;';
+      const sub = document.createElement('div');
+      sub.textContent = isEn ? 'This can’t be undone.' : 'لا يمكن التراجع عن الحذف.';
+      const dk = !!(window.oudTheme && window.oudTheme.effective() === 'dark');
+      sub.style.cssText = 'font-size:13.5px;color:' + (dk ? '#c9d3dc' : '#4a5866') + ';margin-top:4px;';
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:10px;margin-top:14px;';
+      const mk = (txt, css, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = 'flex:1;height:40px;border-radius:10px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;' + css; b.addEventListener('click', (e) => { e.stopPropagation(); ov.remove(); if (fn) fn(); }); return b; };
+      row.appendChild(mk(isEn ? 'Delete' : 'حذف', 'background:#e74c3c;color:#fff;border:none;', onYes));
+      row.appendChild(mk(isEn ? 'Cancel' : 'إلغاء', 'background:transparent;color:#1a5fa8;border:1.5px solid #3ab4e8;', null));
+      card.appendChild(t); card.appendChild(sub); card.appendChild(row);
+      ov.appendChild(card);
+      ov.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === ov) ov.remove(); });
+      host.appendChild(ov);
     }
     function openFavList(kind) { closeFavList(); favListKind = kind || favKind(); renderFavList(); }
     // عند تدوير الجوال والنافذة مفتوحة: نعيد حساب الأحجام (كانت تُحسب لحظة الفتح فقط فتبقى بمقاسات الاتجاه القديم)
@@ -11080,181 +11070,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
 })();
 </script>
 
-<!-- ===== ميزة التقييم (Firebase) ===== -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-  import {
-    initializeFirestore,
-    collection,
-    addDoc,
-    getDocs,
-    persistentLocalCache,
-    persistentMultipleTabManager
-  } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCsbKVXkMzR2zY2IFoxHE5kJSLuu23XXzI",
-    authDomain: "magamat-ratings.firebaseapp.com",
-    projectId: "magamat-ratings",
-    storageBucket: "magamat-ratings.firebasestorage.app",
-    messagingSenderId: "849519733050",
-    appId: "1:849519733050:web:0999f1844fe78028d14803"
-  };
-
-  const fbApp = initializeApp(firebaseConfig);
-  // تفعيل التخزين المحلي (IndexedDB) لـ Firestore: أي تقييم يُرسَل وقت انقطاع النت يتخزن
-  // محلياً على الجهاز وينتظر، ويُرسَل تلقائياً بالخلفية أول ما يرجع الاتصال بدون أي تدخل
-  // من المستخدم. persistentMultipleTabManager يخلي هذا يشتغل صح حتى لو فاتح الموقع بأكثر
-  // من تبويب بنفس المتصفح بنفس الوقت.
-  const db = initializeFirestore(fbApp, {
-    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-  });
-  const RATINGS_COLLECTION = 'ratings';
-  const LOCALSTORAGE_KEY = 'magamatUserHasRated';
-
-  function buildRatingStars(){
-    const row = document.getElementById('ratingStarsRow');
-    row.innerHTML = '';
-    for (let i = 1; i <= 5; i++){
-      const wrap = document.createElement('div');
-      wrap.className = 'rating-star-wrap';
-      wrap.dataset.value = i;
-      const star = document.createElement('span');
-      star.className = 'rating-star';
-      star.textContent = '☆';
-      const num = document.createElement('span');
-      num.className = 'rating-star-num';
-      num.textContent = i;
-      wrap.appendChild(star);
-      wrap.appendChild(num);
-      row.appendChild(wrap);
-    }
-  }
-
-  function fillStarsVisual(value){
-    document.querySelectorAll('#ratingStarsRow .rating-star-wrap').forEach(wrap => {
-      const v = parseInt(wrap.dataset.value);
-      const star = wrap.querySelector('.rating-star');
-      star.textContent = v <= value ? '★' : '☆';
-      star.classList.toggle('filled', v <= value);
-    });
-  }
-
-  async function loadAverageRating(){
-    try {
-      const snap = await getDocs(collection(db, RATINGS_COLLECTION));
-      let total = 0, count = 0;
-      snap.forEach(doc => {
-        const val = doc.data().value;
-        if (typeof val === 'number') { total += val; count++; }
-      });
-      const avg = count > 0 ? (total / count) : 0;
-      document.getElementById('ratingAvgNumber').textContent = count > 0 ? avg.toFixed(1) : '-';
-      const roundedStars = Math.round(avg);
-      document.getElementById('ratingAvgStars').textContent = '★'.repeat(roundedStars) + '☆'.repeat(5 - roundedStars);
-      document.getElementById('ratingAvgCount').textContent = count > 0
-        ? ((window.oudLanguage === 'en') ? `from ${count} rating${count === 1 ? '' : 's'}` : `من ${count} تقييم`)
-        : ((window.oudLanguage === 'en') ? 'No ratings yet' : 'لا توجد تقييمات بعد');
-      document.getElementById('ratingAverageDisplay').style.display = 'flex';
-      document.getElementById('ratingLoadingMsg').style.display = 'none';
-    } catch(err) {
-      document.getElementById('ratingLoadingMsg').textContent = (window.oudLanguage === 'en') ? 'Could not load ratings right now' : 'تعذّر تحميل التقييمات حالياً';
-      console.error('Rating load error:', err);
-    }
-  }
-
-  let isSubmittingRating = false; // حماية فورية (متزامنة) من ضغطتين سريعتين قبل ما يخلص أول اتصال بقاعدة البيانات
-  let selectedRatingValue = null; // القيمة المختارة بس لسا ما اتأكدت بالإرسال
-
-  async function submitRating(value){
-    try {
-      await addDoc(collection(db, RATINGS_COLLECTION), { value, timestamp: Date.now() });
-      localStorage.setItem(LOCALSTORAGE_KEY, 'true');
-      fillStarsVisual(value);
-      document.getElementById('ratingStarsRow').querySelectorAll('.rating-star-wrap').forEach(w => w.classList.add('locked'));
-      document.getElementById('ratingStarsHint').style.display = 'none';
-      setConfirmBtnEnabled(document.getElementById('ratingConfirmBtn'), false);
-      document.getElementById('ratingStarsWrap').classList.add('submitted'); // يتحكم CSS بإخفائه بالوضع الأفقي فقط
-      document.getElementById('ratingThankYou').style.display = 'block';
-      loadAverageRating(); // نحدّث المعدل فوراً ليعكس التقييم الجديد
-    } catch(err) {
-      isSubmittingRating = false; // نسمح بإعادة المحاولة لو فشل الإرسال فعلياً
-      alert('حصل خطأ أثناء إرسال تقييمك، حاول مرة ثانية.');
-      console.error('Rating submit error:', err);
-    }
-  }
-
-  function setupRatingUI(){
-    buildRatingStars();
-    selectedRatingValue = null;
-    const confirmBtn = document.getElementById('ratingConfirmBtn');
-    setConfirmBtnEnabled(confirmBtn, false);
-    const alreadyRated = localStorage.getItem(LOCALSTORAGE_KEY) === 'true';
-    if (alreadyRated) {
-      document.getElementById('ratingStarsRow').querySelectorAll('.rating-star-wrap').forEach(w => w.classList.add('locked'));
-      setConfirmBtnEnabled(confirmBtn, false); // ظاهر للجميع، بس معطّل لأن التقييم مقفول
-    } else {
-      document.getElementById('ratingStarsHint').style.display = 'block';
-      const wraps = document.querySelectorAll('#ratingStarsRow .rating-star-wrap');
-      wraps.forEach(wrap => {
-        wrap.addEventListener('click', () => {
-          if (isSubmittingRating) return;
-          if (localStorage.getItem(LOCALSTORAGE_KEY) === 'true') return;
-          // بس نختار وننعرض بصرياً — ما نرسل شي لقاعدة البيانات إلا بعد تأكيد المستخدم
-          selectedRatingValue = parseInt(wrap.dataset.value);
-          fillStarsVisual(selectedRatingValue);
-          setConfirmBtnEnabled(confirmBtn, true);
-          document.getElementById('ratingStarsHint').textContent = (window.oudLanguage === 'en')
-            ? 'Press "Confirm Rating" to submit, or pick a different star to change it'
-            : 'اضغط "تأكيد التقييم" لإرسال تقييمك، أو اختر نجمة ثانية للتعديل';
-        });
-      });
-      confirmBtn.addEventListener('click', () => {
-        if (confirmBtn.disabled) return; // الزر معطّل، ما فيه نجمة مختارة بعد
-        if (isSubmittingRating) return;
-        if (localStorage.getItem(LOCALSTORAGE_KEY) === 'true') return;
-        if (!selectedRatingValue) return; // ما اختار نجمة أصلاً
-        isSubmittingRating = true;
-        submitRating(selectedRatingValue);
-      });
-    }
-  }
-
-  function setConfirmBtnEnabled(btn, enabled){
-    btn.disabled = !enabled;
-    btn.style.background = enabled ? '#1f7a4d' : '#bbb';
-    btn.style.cursor = enabled ? 'pointer' : 'not-allowed';
-  }
-
-  function openRatingModal(){
-    // نوقف أي صوت شغال (سلم، مقام، أو كورد) قبل ما نفتح صفحة التقييم
-    if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback();
-    const stopBtnEl = document.getElementById('shared-stopBtn');
-    if (stopBtnEl && !stopBtnEl.disabled) stopBtnEl.click();
-    document.getElementById('ratingModal').style.display = 'flex';
-    document.getElementById('ratingLoadingMsg').style.display = 'block';
-    document.getElementById('ratingAverageDisplay').style.display = 'none';
-    loadAverageRating();
-  }
-  window.openRatingModal = openRatingModal; // نعرّضها لـwindow عشان زر التقييم (اللي يُعاد رسمه بالـSVG) يقدر يستدعيها
-
-  document.addEventListener('DOMContentLoaded', () => {
-    setupRatingUI();
-    document.getElementById('ratingModalClose').addEventListener('click', () => {
-      document.getElementById('ratingModal').style.display = 'none';
-    });
-    document.getElementById('ratingModal').addEventListener('click', (e) => {
-      if (e.target.id === 'ratingModal') document.getElementById('ratingModal').style.display = 'none';
-    });
-    // زر تواصل بصفحة التقييم يوديك لنفس صفحة التواصل الداخلية بالموقع
-    document.getElementById('ratingContactLink').addEventListener('click', (e) => {
-      e.preventDefault();
-      document.getElementById('ratingModal').style.display = 'none';
-      const contactBtn = document.getElementById('svgContactBtn');
-      if (contactBtn) contactBtn.dispatchEvent(new MouseEvent('click', {bubbles:true}));
-    });
-  });
-</script>
+<!-- ميزة التقييم الداخلية (Firebase) أُلغيت: زر «قيّم التطبيق» يفتح صفحة التطبيق في المتجر -->
 
 <div id="page-help">
   <div class="help-page-content">
@@ -11272,9 +11088,9 @@ document.getElementById('shared-playBtn').onclick = async function() {
         <div class="help-search-results" id="helpSearchResultsAr"></div>
       </div>
       <ol class="help-toc-list">
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-1')">١. زر تبديل اللغة</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-1')">١. اللغة</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-21')">٢. الآلات (العود والأورغ والقانون)</li>
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-2')">٣. زر تبديل نظام تسمية النغمات (Do/C)</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-2')">٣. نظام تسمية النغمات (Do/C)</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-3')">٤. اختيار نوع المقامات</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-4')">٥. اختيار المقامات العربية</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-5')">٦. دليل المقام وأبعاده</li>
@@ -11283,8 +11099,8 @@ document.getElementById('shared-playBtn').onclick = async function() {
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-8')">٩. المقامات الغربية</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-9')">١٠. دليل السلم الغربي</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-10')">١١. اختيار اليد اليمنى أو اليسرى</li>
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-11')">١٢. زر عدد الأوتار (5 أو 6)</li>
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-12')">١٣. زر المساعدة (؟)</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-11')">١٢. عدد الأوتار (5 أو 6)</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-12')">١٣. زر الشرح (؟)</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-13')">١٤. سماع نغمة فردية بالضغط عليها</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-14')">١٥. كوردات السلالم الغربية</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-ar-15')">١٦. تقييم التطبيق</li>
@@ -11297,21 +11113,21 @@ document.getElementById('shared-playBtn').onclick = async function() {
     </div>
 
     <div class="help-section" id="help-sec-ar-1">
-      <h3>١. زر تبديل اللغة</h3>
-      <p>يوجد زر بجانب زر المساعدة تحت الآلة المعروضة يبدّل لغة التطبيق بالكامل بين <strong>العربية</strong> و<strong>الإنجليزية</strong> — عليه أيقونة <strong>كرة أرضية 🌐</strong> معروفة عالمياً، فيفهمها أي زائر مهما كانت اللغة التي يقرأها.</p>
-      <p>🔹 اضغط الزر لتبديل اللغة فوراً (تُعاد الصفحة تلقائياً لتطبيق اللغة الجديدة على كل عناصر التطبيق).</p>
+      <h3>١. اللغة</h3>
+      <p>تجد اختيار اللغة في <strong>الإعدادات</strong> (زر «الإعدادات» في صف الأزرار تحت الآلة المعروضة)، ويبدّل لغة التطبيق بالكامل بين <strong>العربية</strong> و<strong>الإنجليزية</strong>. وعند فتح التطبيق أول مرة تُختار لغته تلقائياً بحسب لغة جهازك.</p>
+      <p>🔹 اضغط «العربية» أو «English» لتبديل اللغة فوراً (تُعاد الصفحة تلقائياً لتطبيق اللغة الجديدة على كل عناصر التطبيق، ثم تعود صفحة الإعدادات مفتوحة كما كانت).</p>
       <p>🔹 اختيارك يُحفظ ويبقى مفعّلاً حتى لو أغلقت المتصفح ورجعت إلى التطبيق لاحقاً.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_01.jpg" alt="زر تبديل اللغة كما يظهر بالوضع العربي" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-settings.png" alt="صفحة الإعدادات" style="width:60%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-21">
       <h3>٢. الآلات (العود والأورغ والقانون)</h3>
       <p>يمكنك عرض المقامات والسلالم والكوردات على ثلاث آلات: زند <strong>العود</strong> (الأساسي)، أو مفاتيح <strong>أورغ</strong>، أو أوتار <strong>قانون</strong>. والأورغ مفيد لمن يعزف على أورغ يدعم الربع تون.</p>
-      <p>🔹 <strong>زر التبديل:</strong> في صف الأزرار تحت الزند (بين زرّي "المفضلة" و"تقييم")؛ عليه أيقونة الآلة التي ستنتقل إليها. اضغطه لتبديل الآلة؛ التبديل يدور بين العود ثم الأورغ ثم القانون. اختيارك يُحفظ ويبقى لحين تغييره.</p>
+      <p>🔹 <strong>زر التبديل:</strong> الزر الثالث في صف الأزرار تحت الآلة المعروضة (بين زرّي «الميكروفون» و«الشرح»)، وعليه أيقونة الآلة التي ستنتقل إليها واسمها. اضغطه لتبديل الآلة؛ التبديل يدور بين العود ثم الأورغ ثم القانون. اختيارك يُحفظ ويبقى لحين تغييره.</p>
       <div style="display:flex; gap:14px; align-items:center; justify-content:center; margin:14px 0; flex-wrap:wrap;">
-        <img loading="lazy" decoding="async" src="images/help/help_39.jpg" alt="زر الأورغ (يظهر وأنت على العود)" style="width:120px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_40.jpg" alt="زر العود (يظهر وأنت على الأورغ)" style="width:120px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_qanun_btn.jpg" alt="زر القانون (يظهر وأنت على الأورغ)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-organ.png" alt="زر الأورغ (يظهر وأنت على العود)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-qanun.png" alt="زر القانون (يظهر وأنت على الأورغ)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-oud.png" alt="زر العود (يظهر وأنت على القانون)" style="width:120px; border-radius:8px;"/>
       </div>
       <p>🔹 <strong>اختيارك يبقى بين الآلات:</strong> المقام أو السلم أو الحرف الذي اخترته يبقى كما هو عند التبديل بين العود والأورغ والقانون (مع استثناء الحروف غير المتاحة على القانون، المشروح في آخر هذا القسم).</p>
       <h4>الأورغ</h4>
@@ -11326,13 +11142,13 @@ document.getElementById('shared-playBtn').onclick = async function() {
     </div>
 
     <div class="help-section" id="help-sec-ar-2">
-      <h3>٣. زر تبديل نظام تسمية النغمات (Do/C)</h3>
-      <p>في الصف السفلي، بين زر تبديل الآلة وزر التقييم، يوجد زر يبدّل طريقة تسمية النغمات بين نظامين، وهو متاح <strong>بالعربي وبالإنجليزي</strong> وفي كل التبويبات:</p>
+      <h3>٣. نظام تسمية النغمات (Do/C)</h3>
+      <p>تجد اختيار نظام تسمية النغمات في <strong>الإعدادات</strong> (صف «أسماء النغمات»)، ويبدّل طريقة تسمية النغمات بين نظامين، وهو متاح <strong>بالعربي وبالإنجليزي</strong> وفي كل التبويبات:</p>
       <p>🔹 <strong>صولفيج (دو، ري، مي... / Do, Re, Mi...)</strong> — الافتراضي.</p>
       <p>🔹 <strong>حروف لاتينية (C, D, E...)</strong> — مفيدة لمن اعتاد قراءة الحروف، وتظهر علامات التحويل (♯ ♭) بعد الحرف.</p>
-      <p>🔹 يكتب الزر الاسمين معاً بسهمين بينهما: <strong>C ⇄ دو</strong> بالعربي و<strong>C ⇄ Do</strong> بالإنجليزي. الاسم الواضح هو النظام الذي ستنتقل إليه عند الضغط على الزر، والاسم الباهت هو النظام المستخدم حالياً (كبقية الأزرار التي تعرض ما بعد الضغط).</p>
+      <p>🔹 يعرض الاختيار النظامين جنباً إلى جنب: <strong>دو ري مي</strong> و<strong>C D E</strong>، والنظام المظلَّل هو المستخدم حالياً. اضغط النظام الآخر للانتقال إليه.</p>
       <p>🔹 التبديل يُطبَّق فوراً على كل شيء: أسماء النغمات على الآلة المعروضة (الزند أو الأورغ أو القانون)، قائمة اختيار المحطّ، أسماء الأوتار، أسماء الكوردات، ودائرة الرابعات والخامسات.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_02.jpg" alt="زر تبديل نظام تسمية النغمات (C ⇄ دو)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-3">
@@ -11360,7 +11176,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>وبوضع 6 أوتار، يوفر التطبيق <strong>٤٥ حرفاً</strong> مقسمة إلى أرباع التون — من <strong>صول قرار</strong> إلى <strong>فا جواب</strong> (وتر الفا الشرار، الوتر الأول من الأسفل للعازف اليمين، والوتر الأول من الأعلى للعازف اليسار) — لتصوير أي مقام عربي عليه.</p>
       <p>🔹 <strong>الأورغ:</strong> تعرض قائمة الحروف كل الحروف دائماً، وتُضاء مفاتيح الأورغ بنغمات المقام المختار من المحط الذي تختاره.</p>
       <p>🔹 <strong>القانون:</strong> تُعرض الحروف التي تناسب المقام المختار فقط؛ فقد تختفي بعض الحروف في مقام معين لعدم وجود وتر مناسب لها أو لتعارض وضعي العرب (مشروح في قسم «الآلات»)، وتبقى ظاهرة في المقامات الأخرى.</p>
-      <p>🔹 <strong>أزرار العود فقط:</strong> زرّا اليد (يمين/يسار) وعدد الأوتار (5 أو 6) خاصان بالعود فقط (مشروحان في قسميهما).</p>
+      <p>🔹 <strong>خيارات العود فقط:</strong> اختيارا اليد (يمين/يسار) وعدد الأوتار (5 أو 6) في الإعدادات خاصان بالعود فقط، ويظهران باهتين على الأورغ والقانون (مشروحان في قسميهما).</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_03.png" style="width:55%;border-radius:6px;display:block;margin:0 auto;" alt="قائمة المقامات"/></div>
     </div>
 
@@ -11389,10 +11205,12 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-ar-7">
       <h3>٨. تشغيل السلم</h3>
-      <p>استخدم أزرار المشغل في الأسفل: <strong>▶ تشغيل</strong> لسماع السلم، <strong>⏸ إيقاف مؤقت</strong>، <strong>⏹ إيقاف</strong>، <strong>⏮ إعادة</strong>، وزر <strong>التكرار</strong> (<svg viewBox="0 0 24 24" fill="none" stroke="#3ab4e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter" style="width:1em;height:1em;vertical-align:-0.15em;"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>) لتشغيل السلم بشكل متواصل. يمكنك تغيير <strong>الدوزان</strong> من القائمة، و<strong>السرعة</strong> بالشريط المنزلق (أو أزرار <strong>−</strong> و<strong>+</strong> بجانبه للضبط الدقيق) — الرقم الظاهر يمثّل السرعة بوحدة BPM (نبضة بالدقيقة)، وهي مطابقة تماماً لسرعة المترونوم الموسيقي الحقيقي. يمكن أيضاً الضغط على الحقل الرقمي وكتابة السرعة المطلوبة مباشرة بدلاً من استخدام الزرين: بمجرد الضغط على الحقل، يُفرَّغ تلقائياً استعداداً للكتابة الفورية، وإذا تم الضغط خارجه دون كتابة رقم جديد، تعود السرعة تلقائياً إلى آخر قيمة صحيحة كانت مضبوطة.</p>
-      <div class="help-svg-wrap">
-        <img loading="lazy" decoding="async" src="images/help/help_07.jpg" style="width:100%;border-radius:6px;" alt="مشغل الصوت مع زر تمرين جديد"/>
-      </div>
+      <p>استخدم أزرار المشغل في الأسفل: <strong>▶ تشغيل</strong> لسماع السلم، <strong>⏸ إيقاف مؤقت</strong>، <strong>⏹ إيقاف</strong>، <strong>⏮ إعادة</strong>، وزر <strong>التكرار</strong> (<svg viewBox="0 0 24 24" fill="none" stroke="#3ab4e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter" style="width:1em;height:1em;vertical-align:-0.15em;"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>) لتشغيل السلم بشكل متواصل. يمكنك تغيير <strong>الدوزان</strong> من القائمة أو بزرّي <strong>−</strong> و<strong>+</strong> بجانبها (مشروح أدناه)، و<strong>السرعة</strong> بالشريط المنزلق (أو أزرار <strong>−</strong> و<strong>+</strong> بجانبه للضبط الدقيق؛ ويختفي الشريط في الوضع العمودي للجوال وتبقى الأزرار) — الرقم الظاهر يمثّل السرعة بوحدة BPM (نبضة بالدقيقة)، وهي مطابقة تماماً لسرعة المترونوم الموسيقي الحقيقي. يمكن أيضاً الضغط على الحقل الرقمي وكتابة السرعة المطلوبة مباشرة بدلاً من استخدام الزرين: بمجرد الضغط على الحقل، يُفرَّغ تلقائياً استعداداً للكتابة الفورية، وإذا تم الضغط خارجه دون كتابة رقم جديد، تعود السرعة تلقائياً إلى آخر قيمة صحيحة كانت مضبوطة.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-player.png" alt="مشغل الصوت" style="width:100%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>الدوزان:</strong> تعرض القائمة الدوزان بأرباع التون من <strong>+ نصف تون</strong> إلى <strong>− تون و نصف</strong>، مع تردد نغمة اللا لكل خيار (مثل: عالمي 440 Hz). ويخفض زرّا <strong>−</strong> و<strong>+</strong> الدوزان أو يرفعانه <strong>10 سنت</strong> في كل ضغطة لضبط أدق، فتظهر القيمة في الخانة بالسنت (مثل: «− 70 سنت»)، وإذا وافقت قيمةً من القائمة ظهر اسمها (مثل: «− ربع تون»). ويتعطّل الزر عند بلوغ حد القائمة.</p>
+      <p>🔹 يُطبَّق الدوزان على كل الأصوات: تشغيل السلم والمقام، والنغمة الفردية، والتمارين، والكوردات، والتحقق بالميكروفون، ويُحفظ اختيارك لحين تغييره.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-tuning.png" alt="الدوزان بزري − و+" style="width:280px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-tuning-list.png" alt="قائمة الدوزان" style="width:240px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-8">
@@ -11411,42 +11229,32 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-ar-10">
       <h3>١١. اختيار اليد اليمنى أو اليسرى</h3>
-      <p>🔹 <strong>ملاحظة:</strong> هذا الزر خاص بالعود.</p>
-      <p>لتسهيل العزف على العازفين الذين يستخدمون اليد اليسرى، يوفر التطبيق <strong>زر واحد</strong> فوق زند العود يعرض الوضع الذي ستنتقل إليه عند الضغط عليه وليس الوضع الحالي — "يمين" أو "يسار" (فإذا كان مكتوباً عليه «يسار» فالعود الآن بوضع اليد اليمنى، والضغط عليه يحوّله إلى اليد اليسرى).</p>
-      <p>🔹 الوضع الافتراضي دائماً عند فتح التطبيق: العود بوضع <strong>اليد اليمنى</strong>، فيكتب الزر <strong>"يسار"</strong> (أي ما سيحدث إذا ضغطته).</p>
-      <p>🔹 اضغط الزر لتبديل الوضع مباشرة — فإذا كان الزر يكتب "يسار" يتحول العود إلى اليد اليسرى ويصير الزر يكتب "يمين" والعكس صحيح، والعود بشكله وأوتاره ينقلب تلقائياً ليطابق طريقة إمساكك له بالضبط.</p>
+      <p>🔹 <strong>ملاحظة:</strong> هذا الاختيار خاص بالعود، ويظهر باهتاً على الأورغ والقانون.</p>
+      <p>لتسهيل العزف على العازفين الذين يستخدمون اليد اليسرى، يوفر التطبيق في <strong>الإعدادات</strong> اختيار <strong>اليد</strong> بخيارين: <strong>يمين</strong> و<strong>يسار</strong>، والخيار المظلَّل هو الوضع الحالي.</p>
+      <p>🔹 الوضع الافتراضي: العود بوضع <strong>اليد اليمنى</strong>.</p>
+      <p>🔹 اضغط «يسار» ليتحول العود إلى اليد اليسرى، أو «يمين» ليرجع إلى اليمنى، والعود بشكله وأوتاره ينقلب تلقائياً ليطابق طريقة إمساكك له بالضبط.</p>
       <p>🔹 هذا التبديل <strong>بصري بحت</strong> — مواقع النغمات وأصواتها الصحيحة لا تتغير أبداً. يعمل بنفس الطريقة على المقامات العربية والسلالم الغربية معاً، ويبقى اختيارك ثابتاً عند التنقل بين التبويبين.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_10.jpg" alt="زر اختيار اليد والعود بوضع اليد اليمنى (الزر يكتب يسار)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
     <div class="help-section" id="help-sec-ar-11">
-      <h3>١٢. زر عدد الأوتار (5 أو 6)</h3>
-      <p>🔹 <strong>ملاحظة:</strong> هذا الزر خاص بالعود.</p>
-      <p>بجانب زر اليد مباشرة، يوجد زر يعرض العدد الذي سينتقل إليه العود عند الضغط عليه وليس العدد الحالي — "5 أوتار" أو "6 أوتار" (فإذا كان مكتوباً عليه «5 أوتار» فالعود الآن بستة أوتار، والضغط عليه يحوّله إلى خمسة).</p>
-      <p>🔹 الوضع الافتراضي: العود بـ<strong>6 أوتار</strong> (يشمل الوتر السادس "الشرار")، فيكتب الزر <strong>"5 أوتار"</strong>.</p>
-      <p>🔹 الضغط على الزر يبدّل العدد فوراً، ويعيد ضبط المقام/السلم المختار للوضع الافتراضي (بينما يبقى اتجاه اليد، الدوزان، والسرعة كما هي).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_11.jpg" alt="زر عدد الأوتار والعود بستة أوتار (الزر يكتب 5 أوتار)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <h3>١٢. عدد الأوتار (5 أو 6)</h3>
+      <p>🔹 <strong>ملاحظة:</strong> هذا الاختيار خاص بالعود، ويظهر باهتاً على الأورغ والقانون.</p>
+      <p>في <strong>الإعدادات</strong>، تحت اختيار اليد مباشرة، يوجد اختيار <strong>عدد الأوتار</strong> بخيارين: <strong>5</strong> و<strong>6</strong>، والخيار المظلَّل هو العدد الحالي.</p>
+      <p>🔹 الوضع الافتراضي: العود بـ<strong>5 أوتار</strong>، وباختيار 6 يُضاف الوتر السادس "الشرار".</p>
+      <p>🔹 تغيير العدد يُطبَّق فوراً (تُعاد الصفحة تلقائياً ثم تعود صفحة الإعدادات مفتوحة)، ويعيد ضبط المقام/السلم المختار للوضع الافتراضي (بينما يبقى اتجاه اليد، الدوزان، والسرعة كما هي).</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
     <div class="help-section" id="help-sec-ar-12">
-      <h3>١٣. زر المساعدة (؟)</h3>
-      <p>علامة الاستفهام الكبيرة "؟" تحت الآلة المعروضة (بجانب زر اللغة) تفتح لك صفحة الشرح هذه بالضبط — في أي وقت تحتاج فيه إلى مراجعة أي تفصيلة.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_12.jpg" alt="زر المساعدة بعلامة الاستفهام" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <h3>١٣. زر الشرح (؟)</h3>
+      <p>زر <strong>الشرح</strong> (عليه علامة الاستفهام "؟") في صف الأزرار تحت الآلة المعروضة، بين زر الآلة وزر الإعدادات، يفتح لك صفحة الشرح هذه بالضبط، في أي وقت تحتاج فيه إلى مراجعة أي تفصيلة.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-help.png" alt="زر الشرح" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-13">
       <h3>١٤. سماع نغمة فردية بالضغط عليها</h3>
-      <p>بالإضافة لتشغيل السلم أو المقام كاملاً بأزرار المشغل، يمكنك سماع أي نغمة منفردة مباشرة من على الآلة المعروضة (الزند أو الأورغ أو القانون) بالضغط عليها. زر صغير بجانب زر المايكروفون (فوق بداية الزند) يحدد السلوك الذي يحدث عند الضغط — اضغط عليه لتبديل الوضع بين الوضعين التاليين. <strong>الزر يعرض الوضع الذي ستنتقل إليه عند الضغط عليه</strong> وليس الوضع الحالي (فإذا كان مكتوباً عليه «نغمة قصيرة» فالوضع الحالي هو المستمرة، وبالضغط ينتقل إلى القصيرة):</p>
-      <div style="display:flex; gap:14px; align-items:center; justify-content:center; margin:14px 0; flex-wrap:wrap;">
-        <img loading="lazy" decoding="async" src="images/help/help_13.jpg" alt="زر نغمة مستمرة" style="max-width:180px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_14.jpg" alt="زر نغمة قصيرة" style="max-width:180px; border-radius:8px;"/>
-      </div>
-      <p>🔹 <strong>وضع "نغمة مستمرة" (الافتراضي):</strong> اضغط على أي مستطيل نغمة (بالمقامات العربية أو السلالم الغربية)، فتنطلق <strong>نغمة مرجعية مستمرة</strong> (بدون توقف، ويتحول لون المستطيل إلى الأحمر) — تستمر حتى بعد رفع إصبعك. تفيدك هذه الميزة عندما تشك أنك لم تعزف نغمة معيّنة بشكل صحيح: اضغط على المستطيل المقابل لها، واعزف نفس الموضع على عودك (سواء بوضع إصبعك على الفريت الصحيح، أو بعزف الوتر المطلق)، وقارن بين الصوتين للتأكد أن عزفك يطابق النغمة الصحيحة تماماً. اضغط على <strong>نفس المستطيل</strong> مرة أخرى ليتوقف الصوت فوراً ويعود لونه إلى طبيعته.</p>
-      <p>🔹 <strong>وضع "نغمة قصيرة":</strong> اضغط على أي مستطيل نغمة، فتنطلق نغمة طبيعية قصيرة (بنفس صوت العينات الحقيقية) وتخفت من تلقاء نفسها — يمكنك الانتقال بسرعة بين المستطيلات وكأنك تعزف فعلياً، بدون الحاجة لإيقاف كل نغمة يدوياً.</p>
-      <p>🔹 <strong>تبديل الوضع أثناء تشغيل نغمة مستمرة:</strong> إذا ضغطت زر تبديل الوضع وكانت هناك نغمة مستمرة تعمل، تتوقف تلقائياً على الفور.</p>
-      <p>🔹 <strong>التبديل بين النغمات (وضع "نغمة مستمرة"):</strong> إذا ضغطت على مستطيل نغمة ثانية وكانت هناك نغمة مستمرة تعمل، تتوقف النغمة الأولى تلقائياً ويبدأ صوت النغمة الجديدة — نغمة مستمرة واحدة فقط تعمل في أي لحظة.</p>
-      <p>🔹 <strong>التداخل مع تشغيل السلم/المقام كاملاً:</strong> النظامان (النغمة المفردة المستمرة، وتشغيل السلم الكامل بالأزرار) لا يعملان في الوقت نفسه أبداً:</p>
-      <p style="margin-right:18px;">- إذا ضغطت زر <strong>تشغيل ▶</strong> وكانت هناك نغمة مفردة مستمرة تعمل، تتوقف النغمة المفردة تلقائياً ويبدأ تشغيل السلم/المقام كاملاً.</p>
-      <p style="margin-right:18px;">- والعكس: إذا كان السلم أو المقام يعمل تسلسلياً وضغطت على أي مستطيل نغمة (بوضع "نغمة مستمرة")، يتوقف التشغيل التسلسلي تلقائياً وتبدأ النغمة المفردة المستمرة بدلاً منه.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_15.jpg" alt="مستطيل نغمة تحول لونه للأحمر أثناء تشغيل صوتها المستمر" style="width:55%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>بالإضافة لتشغيل السلم أو المقام كاملاً بأزرار المشغل، يمكنك سماع أي نغمة منفردة مباشرة من على الآلة المعروضة (الزند أو الأورغ أو القانون) بالضغط عليها.</p>
+      <p>🔹 اضغط على أي مستطيل نغمة (بالمقامات العربية أو السلالم الغربية)، فتنطلق نغمة طبيعية قصيرة (بنفس صوت العينات الحقيقية) وتخفت من تلقاء نفسها، فيمكنك الانتقال بسرعة بين المستطيلات وكأنك تعزف فعلياً.</p>
+      <p>🔹 تفيدك هذه الميزة عندما تشك أنك لم تعزف نغمة معيّنة بشكل صحيح: اضغط على المستطيل المقابل لها، واعزف نفس الموضع على عودك، وقارن بين الصوتين للتأكد أن عزفك يطابق النغمة الصحيحة.</p>
     </div>
 
     <div class="help-section" id="help-sec-ar-14">
@@ -11456,33 +11264,29 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>اختيار نوع السلم:</strong> داخل قائمة الكوردات نفسها، يوجد صف أزرار (ماجور / مينور طبيعي / مينور هارموني / مينور ميلودي) يتيح لك التبديل بين الأنواع الأربعة مباشرة، وتتحدّث الكوردات فوراً دون الحاجة لإغلاق القائمة. إذا كان لديك كورد مختار وقت التبديل، يبقى نفس الكورد (نفس الدرجة، مثلاً V) مختاراً ومعروضاً تلقائياً — لكن محسوباً بصفته الصحيحة (ماجور/مينور/Diminished...) وفق النوع الجديد، دون الحاجة لاختياره من جديد. ينطبق هذا حتى إن بدّلت النوع من الزر الرئيسي أعلى العود (خارج قائمة الكوردات) وأنت في وضع كورد.</p>
       <p>🔹 <strong>اختيار كورد:</strong> تظهر الكوردات السبعة بدرجاتها (I, ii, iii, IV, V, vi, vii°...)، وباسم كل كورد الكامل (مثل "دو Major" أو "رى Minor"). اضغط على أي كورد لتختاره — يعمل صوته <strong>فوراً</strong> وتضيء نغماته الثلاث على الآلة المعروضة: <strong>أزرق</strong> وهي بحالتها الثابتة، ويتحول للون <strong>أحمر</strong> لحظياً أثناء تشغيل الصوت فعلياً، ثم يرجع أزرق تلقائياً.</p>
       <p>🔹 <strong>إعادة سماع الكورد:</strong> استخدم زر <strong>▶ التشغيل</strong> بالمشغل بالأسفل لإعادة سماع نفس الكورد في أي وقت تشاء.</p>
-      <p>🔹 <strong>سماع كل نغمة بمفردها:</strong> يمكنك أيضاً الضغط على أي نغمة من الثلاث مباشرة (بنفس تقنية النغمة المستمرة) للتأكد من صوتها فرادى، قبل أو بدل سماع الكورد كاملاً معاً.</p>
-      <p>🔹 <strong>التحقق من عزف الكورد بالميكروفون:</strong> زر 🎤 أعلى الآلة المعروضة يعمل مع الكوردات أيضاً — يتحقق من عزفك للنغمات الثلاث واحدةً تلو الأخرى بترتيب تصاعدي حسب التردد الفعلي (من الأقل صوتاً إلى الأعلى، بغض النظر عن كونها أساساً أو ثالثة أو خامسة نظرياً). التفاصيل الكاملة في قسم "التحقق من عزفك" أدناه.</p>
+      <p>🔹 <strong>سماع كل نغمة بمفردها:</strong> يمكنك أيضاً الضغط على أي نغمة من الثلاث مباشرة للتأكد من صوتها فرادى، قبل أو بدل سماع الكورد كاملاً معاً.</p>
+      <p>🔹 <strong>التحقق من عزف الكورد بالميكروفون:</strong> زر <strong>الميكروفون</strong> 🎤 تحت الآلة المعروضة يعمل مع الكوردات أيضاً — يتحقق من عزفك للنغمات الثلاث واحدةً تلو الأخرى بترتيب تصاعدي حسب التردد الفعلي (من الأقل صوتاً إلى الأعلى، بغض النظر عن كونها أساساً أو ثالثة أو خامسة نظرياً). التفاصيل الكاملة في قسم "التحقق من عزفك" أدناه.</p>
       <p>🔹 <strong>الرجوع للسلم:</strong> اضغط تبويب "دائرة الرابعات والخامسات" بأعلى القائمة، أو اختر مقاماً جديداً من الدائرة، للرجوع لعرض السلم العادي على الآلة المعروضة.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_16.jpg" alt="قائمة كوردات السلم الغربي" style="width:55%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-ar-15">
       <h3>١٦. تقييم التطبيق</h3>
-      <p>يمكن لأي زائر أن يقيّم التطبيق بنجوم من ١ إلى ٥، ويرى المعدل العام لكل التقييمات.</p>
-      <p>🔹 <strong>فتح صفحة التقييم:</strong> اضغط زر <strong>"تقييم"</strong> في صف الأزرار تحت الزند (بجانب زر <strong>"من نحن"</strong>).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_17.jpg" alt="زر تقييم بأسفل الصفحة" style="width:130px;border-radius:6px;display:block;margin:8px auto;"/></div>
-      <p>🔹 <strong>إرسال تقييمك:</strong> اضغط على عدد النجوم التي تعبّر عن رأيك (يمكنك تغيير اختيارك قبل التأكيد بالضغط على نجمة ثانية)، ثم اضغط زر <strong>"✓ تأكيد التقييم"</strong> لإرسال تقييمك فعلياً — وبهذه الطريقة لا يُحفظ تقييم بالخطأ في حال الضغط على نجمة خاطئة. بعد التأكيد تظهر رسالة شكر تأكيدية.</p>
-      <p>🔹 <strong>تقييم واحد لكل زائر:</strong> بعد إرسال تقييمك، لا يمكنك إرسال تقييم آخر من نفس الجهاز/المتصفح (تصبح النجوم مغلقة)، لكي يبقى المعدل العام دقيقاً ويعكس رأي كل زائر مرة واحدة فقط.</p>
-      <p>🔹 <strong>لديك ملاحظة أو اقتراح؟</strong> يوجد رابط "تواصل معنا" داخل صفحة التقييم يأخذك مباشرة إلى صفحة «من نحن» بالتطبيق (وفيها روابط التواصل)، إذا رغبت في توضيح رأيك بالتفصيل (خصوصاً لو كان تقييمك منخفض ولك سبب معيّن).</p>
-      <p>🔹 <strong>المعدل العام:</strong> يظهر بأسفل صفحة التقييم للجميع — متوسط كل التقييمات المُرسلة، وعدد الأشخاص الذين قيّموا.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_18.jpg" alt="صفحة تقييم التطبيق كاملة" style="width:60%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>يمكنك تقييم التطبيق ومشاركة رأيك في صفحته على متجر <strong>Google Play</strong>، حيث يرى تقييمك كل من يفكر في تحميله.</p>
+      <p>🔹 <strong>فتح صفحة التقييم:</strong> اضغط زر <strong>«الإعدادات»</strong> تحت الآلة المعروضة، ثم <strong>«قيّم التطبيق»</strong> (تحت «من نحن»)، فتُفتح صفحة التطبيق في المتجر لتختار عدد النجوم وتكتب رأيك.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>لديك ملاحظة أو اقتراح؟</strong> تجد روابط التواصل في صفحة <strong>«من نحن»</strong> داخل الإعدادات.</p>
     </div>
     <div class="help-section" id="help-sec-ar-16">
       <h3>١٧. تمارين المقامات والسلالم</h3>
       <p>بالإضافة لسماع المقام أو السلم كاملاً، يوفر التطبيق مولّد تمارين تلقائي يبني لك تمريناً عزفياً عشوائياً مبني على درجات المقام أو السلم المختار — ويعمل على المقامات العربية والسلالم الغربية معاً.</p>
-      <img loading="lazy" decoding="async" src="images/help/help_07.jpg" alt="خانة تفعيل التمارين وزر تمرين جديد بمشغل الصوت" style="max-width:100%; border-radius:8px; margin:8px 0; display:block;">
-      <p>🔹 <strong>تفعيل وضع التمارين:</strong> بجانب زر "تمرين جديد" بالمشغل السفلي، توجد خانة اختيار صغيرة. عندما تكون غير مفعّلة، يكون الزر باهتاً ومعطّلاً — وأنت في وضع الاستماع العادي للمقام أو السلم. وعند تفعيل الخانة، يصبح الزر نشطاً، ويتوقف السلّم العادي إذا كان يعمل.</p>
-      <p>🔹 <strong>توليد أول تمرين:</strong> اضغط زر "تمرين جديد" (والخانة مفعّلة) ليبدأ أول تمرين بالتوليد والتشغيل تلقائياً.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-exercise.png" alt="مفتاح وضع التمرين وزر تمرين جديد" style="width:260px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>تفعيل وضع التمارين:</strong> بجانب زر "تمرين جديد" بالمشغل السفلي، يوجد مفتاح <strong>«وضع التمرين»</strong>. عندما يكون غير مفعّل، يكون الزر باهتاً ومعطّلاً — وأنت في وضع الاستماع العادي للمقام أو السلم. وعند تفعيله، يصبح الزر نشطاً، ويتوقف السلّم العادي إذا كان يعمل.</p>
+      <p>🔹 <strong>توليد أول تمرين:</strong> اضغط زر "تمرين جديد" (ومفتاح وضع التمرين مفعّل) ليبدأ أول تمرين بالتوليد والتشغيل تلقائياً.</p>
       <p>🔹 <strong>أنماط التمرين:</strong> كل ضغطة على الزر تختار عشوائياً أحد ستة أنماط كلاسيكية معروفة بكتب تمارين الآلات الموسيقية (الثلاثيات المكسورة، الأربيجيو، التسلسلات، الرباعيات المكسورة، الدوران، السداسيات المكسورة) — بترتيب عشوائي يضمن مرورك عليها جميعاً قبل أن يتكرر أي نمط.</p>
-      <p>🔹 <strong>التحكم بالتمرين:</strong> بمجرد أن يتولّد تمرين، أزرار المشغل (▶ تشغيل، ⏹ إيقاف، ⏮ إعادة) تتحكم بنفس التمرين الحالي — يمكنك إيقافه مؤقتاً واستئنافه، أو تعيده من أوله، بدلاً من توليد تمرين جديد في كل مرة. شريط السرعة يأثر على سرعة عزف التمرين بنفس طريقة تأثيره على السلّم العادي بالضبط.</p>
+      <p>🔹 <strong>التحكم بالتمرين:</strong> بمجرد أن يتولّد تمرين، أزرار المشغل (▶ تشغيل، ⏹ إيقاف، ⏮ إعادة) تتحكم بنفس التمرين الحالي — يمكنك إيقافه مؤقتاً واستئنافه، أو تعيده من أوله، بدلاً من توليد تمرين جديد في كل مرة. ضبط السرعة يؤثر في سرعة عزف التمرين بنفس طريقة تأثيره على السلّم العادي بالضبط.</p>
       <p>🔹 <strong>تغيير المقام/السلم أثناء التمرين:</strong> يمكنك اختيار مقام أو حرف جديد (بالعربي)، أو نوع سلم جديد (بالغربي)، وأنت في وضع التمرين المفعّل — يتوقف التمرين الحالي تلقائياً، وتبقى في وضع التمرين جاهزاً تولّد على الاختيار الجديد بضغطة "تمرين جديد".</p>
-      <p>🔹 <strong>الخروج من وضع التمارين:</strong> ألغِ تفعيل الخانة في أي وقت — يتوقف التمرين فوراً، ويرجع الزند يعرض المقام/السلم العادي كامل، وترجع أزرار المشغل تتحكم بالسلّم العادي من جديد.</p>
+      <p>🔹 <strong>الخروج من وضع التمارين:</strong> ألغِ تفعيل مفتاح وضع التمرين في أي وقت — يتوقف التمرين فوراً، ويرجع الزند يعرض المقام/السلم العادي كامل، وترجع أزرار المشغل تتحكم بالسلّم العادي من جديد.</p>
       <p>🔹 <strong>ملاحظة:</strong> السلّم/المقام كامل يبقى مرسوماً على الآلة المعروضة طوال التمرين (وليس فقط الدرجات المستخدمة فيه)، ويمكنك الضغط على أي مستطيل نغمة أثناء التمرين لسماعها منفردة — هذا يوقف التمرين تلقائياً.</p>
     </div>
 
@@ -11513,26 +11317,26 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-ar-18">
       <h3>١٩. التحقق من عزفك (باستخدام الميكروفون)</h3>
       <p>ميزة تتيح للموقع "الاستماع" إليك أثناء عزفك على آلتك الحقيقية، والتحقق تلقائياً مما إذا كنت قد عزفت المقام أو السلم أو التمرين أو الكورد المعروض على الآلة المعروضة بشكل صحيح — نغمةً نغمة.</p>
-      <p>🔹 <strong>القاعدة العامة لعمل الميكروفون:</strong> بمجرد ضغط 🎤، يظل الميكروفون في وضع الاستماع بشكل مستمر — حتى لو بدّلت المقام أو السلم أو الكورد، وحتى بعد إتمام التسلسل بنجاح — ولا يتوقف إلا بإحدى حالتين: ضغط زر ▶ (التشغيل العادي)، أو ضغط 🎤 نفسه مرة أخرى لإيقافه يدوياً.</p>
-      <p>🔹 <strong>ما لا يقتصر على آلة معينة:</strong> بما أن الميزة تعتمد على قياس التردد الصادر من المايكروفون، يمكنك تجربتها بأي آلة موسيقية أخرى تملكها (بيانو، كمان، غيتار...)، بل تستطيع عمل الاختبار بصوتك أيضاً (بدندنة أو غناء النغمة المطلوبة) بدل العزف على آلة — طالما أن النغمة الصادرة مطابقة للتردد المطلوب، ستُقبل بنفس الطريقة تماماً.</p>
-      <p>🔹 <strong>موقع الزر:</strong> زر 🎤 يقع في أعلى يسار الآلة المعروضة (بمحاذاة صف زر اختيار اليد وزر عدد الأوتار) — وهو متاح في جميع الأوضاع: المقامات العربية، السلالم الغربية، التمارين، وكذلك الكوردات.</p>
+      <p>🔹 <strong>القاعدة العامة لعمل الميكروفون:</strong> بمجرد ضغط زر <strong>الميكروفون</strong> 🎤، يظل الميكروفون في وضع الاستماع بشكل مستمر — حتى لو بدّلت المقام أو السلم أو الكورد، وحتى بعد إتمام التسلسل بنجاح — ولا يتوقف إلا بإحدى حالتين: ضغط زر ▶ (التشغيل العادي)، أو ضغط زر الميكروفون نفسه مرة أخرى لإيقافه يدوياً.</p>
+      <p>🔹 <strong>ما لا يقتصر على آلة معينة:</strong> بما أن الميزة تعتمد على قياس التردد الصادر من الميكروفون، يمكنك تجربتها بأي آلة موسيقية أخرى تملكها (بيانو، كمان، غيتار...)، بل تستطيع عمل الاختبار بصوتك أيضاً (بدندنة أو غناء النغمة المطلوبة) بدل العزف على آلة — طالما أن النغمة الصادرة مطابقة للتردد المطلوب، ستُقبل بنفس الطريقة تماماً.</p>
+      <p>🔹 <strong>موقع الزر:</strong> زر <strong>الميكروفون</strong> 🎤 هو الزر الثاني في صف الأزرار تحت الآلة المعروضة (بجانب زر «المفضلة»)، وهو متاح في جميع الأوضاع: المقامات العربية، السلالم الغربية، التمارين، وكذلك الكوردات.</p>
       <p>🔹 <strong>قبل البدء:</strong></p>
-      <p>١. اضبط "الدوزان" من القائمة أسفل المشغّل بما يطابق دوزان آلتك الحقيقية (عالمي، ناقص نصف تون، ناقص تون كامل، أو ناقص تون ونصف) — وهذا أمر بالغ الأهمية، إذ يعتمد التطبيق في مقارنته على ترددات محسوبة بناءً على هذا الإعداد تحديداً.<br>
+      <p>١. اضبط "الدوزان" من القائمة أسفل المشغّل بما يطابق دوزان آلتك الحقيقية (من القائمة، أو بزرّي − و+ لضبط أدق بخطوات 10 سنت) — وهذا أمر بالغ الأهمية، إذ يعتمد التطبيق في مقارنته على ترددات محسوبة بناءً على هذا الإعداد تحديداً.<br>
       ٢. استمع إلى المقام أو السلم أو التمرين أو الكورد المطلوب عبر زر ▶ العادي، بقدر ما تحتاج من مرات، قبل الشروع في التحقق.</p>
       <p>🔹 <strong>طريقة الاستخدام:</strong></p>
-      <p>١. اضغط 🎤 — في أول استخدام سيطلب منك المتصفح الإذن بالوصول إلى الميكروفون، فوافق عليه.<br>
-      ٢. يتحول الزر إلى شكل الاستماع <span style="display:inline-block; width:24px; height:17px; border-radius:5px; background:#d6524c; vertical-align:middle; position:relative;"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:3px; background:linear-gradient(180deg,#f7c948,#f0a830); box-shadow:0 0 0 1px rgba(0,0,0,0.15);"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,0.15);"></span></span></span> تدل على أنه يستمع إليك فعلياً في تلك اللحظة.<br>
+      <p>١. اضغط زر الميكروفون — في أول استخدام سيطلب منك المتصفح الإذن بالوصول إلى الميكروفون، فوافق عليه.<br>
+      ٢. يتلوّن زر الميكروفون بالأحمر طوال الاستماع، دلالةً على أنه يستمع إليك فعلياً في تلك اللحظة.<br>
       ٣. اعزف الدرجات بالترتيب على آلتك الحقيقية، درجةً درجة، بنفس تسلسل الصعود ثم النزول الذي يشغّله زر ▶ العادي بالضبط (وفي الكوردات: من أقل نغمة تردداً إلى أعلاها صوتياً، بغض النظر عن كونها أساساً أو ثالثة أو خامسة نظرياً).<br>
       ٤. تضيء الدرجة المطلوب عزفها حالياً بمربع أصفر نابض بكامله (مع ظهور اسم النغمة بلون داكن فوقه)، لتعرف بدقة أين وصلت.<br>
       ٥. كل نغمة صحيحة تتلوّن تلقائياً بالأخضر الداكن، وينتقل التظليل الأصفر إلى الدرجة التالية.<br>
       ٦. إن أخطأت في نغمة، تتلوّن بالأحمر للحظة، ثم يعود التظليل الأصفر إلى النغمة ذاتها فقط لإعادة المحاولة عليها — أما النغمات التي عزفتها بشكل صحيح قبلها فتبقى خضراء دون أن تتأثر، ولا يعود تقدّمك إلى بداية السلّم.<br>
       ٧. بعض المقامات والسلالم تختلف نغماتها فعلياً عند النزول عن الصعود (مثل مقام الراست، وسلم Minor الميلودي) — في هذه الحالات تعيد الآلة المعروضة رسم نفسها تلقائياً عند وصولك لتلك الدرجة، ليعكس الموضع والنغمة الصحيحة للنزول بالضبط.<br>
       ٨. إذا أتممت التسلسل كاملاً وبشكل صحيح من البداية إلى النهاية (صعوداً ونزولاً)، ستصلك رسالة تهنئة، ثم تعود الدرجة الأولى للإضاءة الصفراء من جديد، والاستماع يستمر دون توقف — جاهز فوراً لمحاولة أخرى.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_19.jpg" style="width:55%;border-radius:6px;display:block;margin:8px auto;" alt="زر الميكروفون بحالة الاستماع مع مربع النغمة الأصفر"/></div>
-      <p>🔹 <strong>تجربة أكثر من مقام أو سلم دون توقف:</strong> يظل الميكروفون يعمل حتى إن بدّلت المقام أو المحطّ أو السلم أو اخترت كورداً جديداً وأنت لا تزال في وضع الاستماع — يكتشف التطبيق التغيير تلقائياً ويبدأ التحقق من المحتوى الجديد فوراً، دون الحاجة لضغط 🎤 من جديد لكل مقام تجربه.</p>
-      <p>🔹 <strong>ملاحظة:</strong> إذا ضغطت زر ▶ (التشغيل العادي) وأنت في وضع الاستماع، يتوقف التحقق تلقائياً — لأنك على الأغلب ترغب في سماع المقام الجديد أولاً قبل اختباره، ولتفادي دخول صوت التشغيل نفسه عبر الميكروفون. اضغط 🎤 من جديد متى كنت جاهزاً للاختبار.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-mic.png" alt="زر الميكروفون بحالة الاستماع مع مربع النغمة الأصفر" style="width:85%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>تجربة أكثر من مقام أو سلم دون توقف:</strong> يظل الميكروفون يعمل حتى إن بدّلت المقام أو المحطّ أو السلم أو اخترت كورداً جديداً وأنت لا تزال في وضع الاستماع — يكتشف التطبيق التغيير تلقائياً ويبدأ التحقق من المحتوى الجديد فوراً، دون الحاجة لضغط زر الميكروفون من جديد لكل مقام تجربه.</p>
+      <p>🔹 <strong>ملاحظة:</strong> إذا ضغطت زر ▶ (التشغيل العادي) وأنت في وضع الاستماع، يتوقف التحقق تلقائياً — لأنك على الأغلب ترغب في سماع المقام الجديد أولاً قبل اختباره، ولتفادي دخول صوت التشغيل نفسه عبر الميكروفون. اضغط زر الميكروفون من جديد متى كنت جاهزاً للاختبار.</p>
       <p>🔹 <strong>التحقق مع وضع التمارين ("تمرين جديد"):</strong> إذا كنت في وضع تمرين نشط، فإن التحقق يتبع <strong>نفس النمط الفعلي</strong> الذي ولّده التمرين (ثلاثيات، أربيجيو، سداسيات، مشي لحني...) بترتيبه بالضبط — وليس ترتيباً تصاعدياً بسيطاً. أي إنه إذا كان التمرين يطلب منك أن تعزف "الأولى، الثالثة، الخامسة، الثامنة، الخامسة، الثالثة، الأولى" (نمط أربيجيو مثلاً)، التحقق يطلب نفس هذا الترتيب بالضبط، حتى لو تكررت نفس الدرجة أكثر من مرة في مواضع مختلفة من التمرين.</p>
-      <p>🔹 <strong>لإيقاف المحاولة يدوياً</strong> في أي وقت، اضغط 🎤 (أو <span style="display:inline-block; width:24px; height:17px; border-radius:5px; background:#d6524c; vertical-align:middle; position:relative;"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:3px; background:linear-gradient(180deg,#f7c948,#f0a830); box-shadow:0 0 0 1px rgba(0,0,0,0.15);"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,0.15);"></span></span></span>) مرة أخرى.</p>
+      <p>🔹 <strong>لإيقاف المحاولة يدوياً</strong> في أي وقت، اضغط زر الميكروفون مرة أخرى.</p>
       <p>🔹 <strong>نصائح لتحقيق أفضل دقة:</strong></p>
       <p>- اعزف بصوت واضح ومستمر (دع النغمة ترنّ ثانية واحدة على الأقل)، لا بنقرة سريعة خفيفة.<br>
       - كن قريباً نسبياً من ميكروفون جهازك، وفي مكان هادئ قدر الإمكان.<br>
@@ -11542,22 +11346,25 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-ar-19">
       <h3>٢٠. المفضلة</h3>
       <p>ميزة تتيح لك حفظ أي مقام مع حرفه تستخدمه بشكل متكرر، للرجوع إليه لاحقاً بضغطة واحدة بدل تصفّح القائمة كل مرة.</p>
-      <p>🔹 <strong>موقع الزر:</strong> زر عليه أيقونة <strong>نجمة ⭐</strong> في صف الأزرار تحت الآلة المعروضة، بجانب زر المظهر (قمر/شمس) وزر التبديل بين الآلات. يبقى في مكانه نفسه عند التبديل بين العود والأورغ والقانون.</p>
-      <div class="help-svg-wrap" style="text-align:center"><span style="display:inline-block;padding:10px 30px;background:#a3d0ec;border:2px solid #3ab4e8;border-radius:14px;color:#0a2f52;font-weight:800;font-family:'Cairo',sans-serif;">⭐</span></div>
-      <p>🔹 <strong>الإضافة:</strong> بعد اختيار المقام المطلوب على الآلة المعروضة، اضغط زر النجمة ⭐، ثم اختر "➕ إضافة الحالي للمفضلة" — يظهر تأكيد فوري بنجاح الإضافة.</p>
-      <p>🔹 <strong>الفتح والانتقال:</strong> اضغط زر النجمة ⭐، ثم اختر "📂 فتح المفضلة" لعرض قائمة كل المحفوظات (المقام والحرف لكل عنصر). اضغط على أي عنصر للانتقال مباشرة إليه على الآلة المعروضة.</p>
+      <p>🔹 <strong>موقع الزر:</strong> زر <strong>المفضلة</strong> (عليه نجمة ⭐) هو الزر الأول في صف الأزرار تحت الآلة المعروضة، ويبقى في مكانه نفسه عند التبديل بين العود والأورغ والقانون.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-fav.png" alt="زر المفضلة" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>الإضافة:</strong> بعد اختيار المقام المطلوب على الآلة المعروضة، اضغط زر المفضلة فتظهر قائمة صغيرة فوقه، ثم اختر "➕ إضافة الحالي إلى المفضلة"، فيظهر تأكيد فوري بنجاح الإضافة.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-menu.png" alt="قائمة المفضلة فوق الزر" style="width:200px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>الفتح والانتقال:</strong> اضغط زر المفضلة، ثم اختر "📂 فتح المفضلة" لعرض قائمة كل المحفوظات (المقام والحرف لكل عنصر). اضغط على أي عنصر للانتقال مباشرة إليه على الآلة المعروضة، ولإغلاق النافذة اضغط «إغلاق».</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-list.png" alt="نافذة المفضلة" style="width:80%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>على القانون:</strong> عند فتح المفضلة وأنت على القانون تُخفى المقامات المحفوظة بحرف غير متاح على القانون، فلا يظهر إلا ما يصلح للقانون. وتبقى كلها محفوظة وتظهر من جديد حين تفتح المفضلة على العود أو الأورغ. أما السلالم والكوردات الغربية فتظهر كلها على القانون.</p>
-      <p>🔹 <strong>الحذف:</strong> اضغط ✕ بجانب أي عنصر داخل قائمة المفضلة لحذفه.</p>
+      <p>🔹 <strong>الحذف:</strong> اضغط ✕ الأحمر بجانب أي عنصر داخل قائمة المفضلة، فتظهر رسالة تأكيد؛ اضغط «حذف» لحذفه نهائياً، أو «إلغاء» للتراجع.</p>
       <p>🔹 <strong>في المقامات الغربية:</strong> للزر قائمتان منفصلتان عن العربي: قائمة <strong>السلالم</strong> (النغمة ونوع السلم)، وقائمة <strong>الكوردات</strong> (الكورد ودرجته وسلمه). يحفظ الزر تلقائياً القائمة المناسبة لما تعرضه الآن: سلم عادي أو كورد. ومن نافذة القائمة تبدّل بين «السلالم» و«الكوردات» من الأزرار أعلاها.</p>
       <p>🔹 <strong>وضع التمرين:</strong> في المقامات العربية والغربية يبقى زر المفضلة ظاهراً لكنه معطّل (باهت) طوال تفعيل وضع التمرين، ويعود للعمل عند إلغائه.</p>
-      <p>🔹 هذه الميزة خاصة بالمقامات العربية فقط، وتُحفظ محلياً على جهازك.</p>
+      <p>🔹 المفضلة تُحفظ محلياً على جهازك.</p>
     </div>
 
     <div class="help-section" id="help-sec-ar-20">
       <h3>٢١. الوضع الليلي (مظهر التطبيق)</h3>
       <p>يتوفر للتطبيق مظهر داكن مريح للعين في الإضاءة المنخفضة، بجانب المظهر الفاتح.</p>
       <p>🔹 <strong>تلقائياً:</strong> يتبع التطبيق إعداد جهازك — داكن إذا كان جهازك على الوضع الداكن، وفاتح إذا كان على الوضع الفاتح.</p>
-      <p>🔹 <strong>زر المظهر:</strong> في صف الأزرار تحت الزند، على الطرف الذي فيه زر الميكروفون (بجانب زر "المفضلة") وعليه أيقونة المظهر الذي ستنتقل إليه: <strong>قمر 🌙</strong> (فالمظهر الحالي فاتح وبالضغط يصبح داكناً)، أو <strong>شمس ☀️</strong> (فالمظهر الحالي داكن وبالضغط يصبح فاتحاً). اضغطه للتبديل بينهما في أي وقت، ويُحفظ اختيارك على جهازك.</p>
+      <p>🔹 <strong>مفتاح الوضع الداكن:</strong> في <strong>الإعدادات</strong> (قسم «العرض»)؛ شغّله ليصبح المظهر داكناً، أو أطفئه ليصبح فاتحاً، في أي وقت، ويُحفظ اختيارك على جهازك.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings.png" alt="زر الإعدادات" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     </div>
@@ -11586,9 +11393,9 @@ document.getElementById('shared-playBtn').onclick = async function() {
         <div class="help-search-results" id="helpSearchResultsEn"></div>
       </div>
       <ol class="help-toc-list">
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-1')">1. Language Toggle Button</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-1')">1. Language</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-21')">2. Instruments (Oud, Organ and Qanun)</li>
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-2')">3. Note-Naming System Toggle (Do/C)</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-2')">3. Note-Naming System (Do/C)</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-3')">4. Choosing the Maqam Type</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-4')">5. Choosing an Arabic Maqam</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-5')">6. Maqam Guide and Intervals</li>
@@ -11597,7 +11404,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-8')">9. Western Scales</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-9')">10. Western Scale Guide</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-10')">11. Choosing Right or Left Hand</li>
-        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-11')">12. String Count Button (5 or 6)</li>
+        <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-11')">12. String Count (5 or 6)</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-12')">13. Help Button (?)</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-13')">14. Playing a Single Note by Tapping</li>
         <li class="help-toc-item" onclick="scrollToHelpSection('help-sec-en-14')">15. Western Scale Chords</li>
@@ -11611,21 +11418,21 @@ document.getElementById('shared-playBtn').onclick = async function() {
     </div>
 
     <div class="help-section" id="help-sec-en-1">
-      <h3>1. Language Toggle Button</h3>
-      <p>Next to the help button below the displayed instrument, there's a button that switches the entire site's language between <strong>Arabic</strong> and <strong>English</strong> — it shows a <strong>globe icon 🌐</strong> that is universally recognised, so it's clear to any visitor regardless of which script they read.</p>
-      <p>🔹 Press the button to switch language instantly (the page reloads automatically to apply the new language everywhere).</p>
+      <h3>1. Language</h3>
+      <p>You will find the language choice in <strong>Settings</strong> (the "Settings" button in the button row below the displayed instrument). It switches the entire app between <strong>Arabic</strong> and <strong>English</strong>. The first time you open the app, its language is chosen automatically from your device language.</p>
+      <p>🔹 Tap "العربية" or "English" to switch instantly (the page reloads automatically to apply the new language everywhere, then Settings opens again as it was).</p>
       <p>🔹 Your choice is saved and stays even if you close the browser and come back later.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_21.jpg" alt="Language toggle button as shown in English mode" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-settings-en.png" alt="Settings page" style="width:60%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-21">
       <h3>2. Instruments (Oud, Organ and Qanun)</h3>
       <p>You can show maqamat, scales and chords on three instruments: the <strong>oud</strong> fretboard (the default), <strong>organ</strong> keys, or <strong>qanun</strong> strings. The organ is useful if you play an organ that supports quarter tones.</p>
-      <p>🔹 <strong>Switch button:</strong> in the button row below the fretboard (between the "Favorites" and "Rate" buttons); it shows an icon of the instrument you will switch to. Press it to switch; it cycles oud → organ → qanun. Your choice is remembered.</p>
+      <p>🔹 <strong>Switch button:</strong> the third button in the row below the displayed instrument (between "Microphone" and "Help"); it shows the icon and name of the instrument you will switch to. Press it to switch; it cycles oud → organ → qanun. Your choice is remembered.</p>
       <div style="display:flex; gap:14px; align-items:center; justify-content:center; margin:14px 0; flex-wrap:wrap;">
-        <img loading="lazy" decoding="async" src="images/help/help_39.jpg" alt="Organ button (shown while the oud is displayed)" style="width:120px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_40.jpg" alt="Oud button (shown while the organ is displayed)" style="width:120px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_qanun_btn.jpg" alt="Qanun button (shown while the organ is displayed)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-organ-en.png" alt="Organ button (shown while the oud is displayed)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-qanun-en.png" alt="Qanun button (shown while the organ is displayed)" style="width:120px; border-radius:8px;"/>
+        <img loading="lazy" decoding="async" src="images/help/help-inst-oud-en.png" alt="Oud button (shown while the qanun is displayed)" style="width:120px; border-radius:8px;"/>
       </div>
       <p>🔹 <strong>Your choice stays across instruments:</strong> the maqam, scale or tonic you picked stays the same when you switch between the oud, the organ and the qanun (except for tonics unavailable on the qanun, explained at the end of this section).</p>
       <h4>Organ</h4>
@@ -11640,13 +11447,13 @@ document.getElementById('shared-playBtn').onclick = async function() {
     </div>
 
     <div class="help-section" id="help-sec-en-2">
-      <h3>3. Note-Naming System Toggle (Do/C)</h3>
-      <p>In the bottom row, between the instrument switch button and the rate button, there is a button that switches between two note-naming systems. It is available in <strong>both Arabic and English</strong> and on all tabs:</p>
+      <h3>3. Note-Naming System (Do/C)</h3>
+      <p>You will find the note-naming choice in <strong>Settings</strong> (the "Note names" row). It switches between two note-naming systems, and is available in <strong>both Arabic and English</strong> and on all tabs:</p>
       <p>🔹 <strong>Solfège (Do, Re, Mi... / دو، ري، مي...)</strong> — the default.</p>
       <p>🔹 <strong>Latin letters (C, D, E...)</strong> — handy if you are used to reading letter names; accidentals (♯ ♭) appear after the letter.</p>
-      <p>🔹 The button shows both names with arrows between them: <strong>C ⇄ Do</strong> in English and <strong>C ⇄ دو</strong> in Arabic. The bold name is the system you will switch to when you press it, and the faded one is the system currently in use (like the other buttons, which show what happens after the press).</p>
+      <p>🔹 The choice shows both systems side by side: <strong>Do Re Mi</strong> and <strong>C D E</strong>; the highlighted one is the system currently in use. Tap the other one to switch to it.</p>
       <p>🔹 The switch applies instantly everywhere: note names on the displayed instrument (oud fretboard, organ or qanun), the root-selection list, string names, chord names, and the circle of fourths/fifths.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_02E.jpg" alt="Note-naming toggle button (C ⇄ Do)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-3">
@@ -11665,7 +11472,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>In 6-string mode, the app offers <strong>45 letters</strong> divided into quarter-tones — from <strong>Sol (low)</strong> to <strong>Fa Jawab</strong> (the "Sharrar" string, the bottom-most string for a right-handed player, the top-most for a left-handed player) — to represent any Arabic maqam.</p>
       <p>🔹 <strong>Organ:</strong> the letter list always shows all letters, and the organ keys light up with the notes of the selected maqam from the root you choose.</p>
       <p>🔹 <strong>Qanun:</strong> only the letters that suit the selected maqam are listed; some letters may disappear for a particular maqam because no suitable string exists for them or two lever positions would conflict (explained in the "Instruments" section), and they stay visible in other maqamat.</p>
-      <p>🔹 <strong>Oud-only buttons:</strong> the hand (right/left) and string-count (5 or 6) buttons are for the oud only (explained in their own sections).</p>
+      <p>🔹 <strong>Oud-only options:</strong> the hand (right/left) and string-count (5 or 6) choices in Settings are for the oud only, and appear dimmed on the organ and qanun (explained in their own sections).</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_23.jpg" style="width:55%;border-radius:6px;display:block;margin:8px auto;" alt="Maqam families menu"/></div>
     </div>
 
@@ -11690,8 +11497,12 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-en-7">
       <h3>8. Playing the Scale</h3>
-      <p>Use the player buttons at the bottom: <strong>▶ Play</strong> to hear the scale, <strong>⏸ Pause</strong>, <strong>⏹ Stop</strong>, <strong>⏮ Restart</strong>, and the <strong>Repeat</strong> button to play the scale continuously. You can change the <strong>tuning</strong> from the dropdown, and the <strong>speed</strong> with the slider (or the <strong>−</strong> and <strong>+</strong> buttons beside it for fine adjustment) — the number shown is the speed in BPM (beats per minute), matching a real musical metronome exactly. You can also tap the numeric field and type the desired speed directly instead of using the two buttons: as soon as you tap the field, it clears itself automatically, ready for immediate typing — and if you tap outside it without typing a new number, the speed automatically returns to the last value that was set.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_26.jpg" style="width:100%;border-radius:6px;" alt="Audio player with New Exercise button"/></div>
+      <p>Use the player buttons at the bottom: <strong>▶ Play</strong> to hear the scale, <strong>⏸ Pause</strong>, <strong>⏹ Stop</strong>, <strong>⏮ Restart</strong>, and the <strong>Repeat</strong> button to play the scale continuously. You can change the <strong>tuning</strong> from the dropdown or with the <strong>−</strong> and <strong>+</strong> buttons beside it (explained below), and the <strong>speed</strong> with the slider (or the <strong>−</strong> and <strong>+</strong> buttons beside it for fine adjustment; in portrait on a phone the slider is hidden and the buttons remain) — the number shown is the speed in BPM (beats per minute), matching a real musical metronome exactly. You can also tap the numeric field and type the desired speed directly instead of using the two buttons: as soon as you tap the field, it clears itself automatically, ready for immediate typing — and if you tap outside it without typing a new number, the speed automatically returns to the last value that was set.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-player-en.png" alt="Audio player" style="width:100%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Tuning:</strong> the dropdown lists tunings in quarter tones from <strong>+ 1 semitone</strong> down to <strong>− 3 semitones</strong>, with the A frequency for each (e.g. Standard 440 Hz). The <strong>−</strong> and <strong>+</strong> buttons lower or raise the tuning by <strong>10 cents</strong> per tap for finer control; the box then shows the value in cents (e.g. "− 70 cents"), and when it matches a value from the list, that name appears instead (e.g. "− quarter tone"). A button is disabled when it reaches the end of the range.</p>
+      <p>🔹 The tuning applies to every sound: scale and maqam playback, single notes, exercises, chords, and microphone verification, and your choice is remembered.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-tuning-en.png" alt="Tuning with − and + buttons" style="width:280px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-tuning-list-en.png" alt="Tuning list" style="width:240px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-8">
@@ -11710,44 +11521,34 @@ document.getElementById('shared-playBtn').onclick = async function() {
 
     <div class="help-section" id="help-sec-en-10">
       <h3>11. Choosing Right or Left Hand</h3>
-      <p>🔹 <strong>Note:</strong> this button is for the oud only.</p>
-      <p>To make playing easier for left-handed players, the app provides <strong>a single button</strong> above the fretboard that shows the setting you will switch to when you press it, not the current one — "Right" or "Left" (if it reads "Left", the oud is currently in right-hand mode, and pressing it switches to left-hand).</p>
-      <p>🔹 By default the oud opens in <strong>right-hand</strong> mode, so the button reads <strong>"Left"</strong> (what will happen if you press it).</p>
-      <p>🔹 Press the button to switch immediately — if it says "Left" the oud becomes left-handed and the button then says "Right", and vice versa; the oud's shape and strings flip automatically to match exactly how you hold it.</p>
+      <p>🔹 <strong>Note:</strong> this option is for the oud only, and appears dimmed on the organ and qanun.</p>
+      <p>To make playing easier for left-handed players, <strong>Settings</strong> offers a <strong>Hand</strong> choice with two options: <strong>Right</strong> and <strong>Left</strong>; the highlighted one is the current mode.</p>
+      <p>🔹 By default the oud is in <strong>right-hand</strong> mode.</p>
+      <p>🔹 Tap "Left" to switch the oud to left-handed, or "Right" to switch back; the oud's shape and strings flip automatically to match exactly how you hold it.</p>
       <p>🔹 This switch is <strong>purely visual</strong> — the correct note positions and sounds never change. It works the same way for both Arabic maqamat and Western scales, and your choice stays fixed when switching between the two tabs.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_29.jpg" alt="Hand-selection button while the oud is in right-hand mode (button reads Left)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-11">
-      <h3>12. String Count Button (5 or 6)</h3>
-      <p>🔹 <strong>Note:</strong> this button is for the oud only.</p>
-      <p>Right beside the hand button, there's a button showing the string count the oud will switch to when you press it, not the current one — "5 Strings" or "6 Strings" (if it reads "5 Strings", the oud currently has 6 strings, and pressing it switches to 5).</p>
-      <p>🔹 By default the oud has <strong>6 strings</strong> (includes the sixth string, "Sharrar"), so the button reads <strong>"5 Strings"</strong>.</p>
-      <p>🔹 Pressing the button switches the count instantly, and resets the selected maqam/scale to its default (while hand direction, tuning, and speed stay as they were).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_30.jpg" alt="String-count button while the oud has 6 strings (button reads 5 Strings)" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <h3>12. String Count (5 or 6)</h3>
+      <p>🔹 <strong>Note:</strong> this option is for the oud only, and appears dimmed on the organ and qanun.</p>
+      <p>In <strong>Settings</strong>, right below the hand choice, there is a <strong>Strings</strong> choice with two options: <strong>5</strong> and <strong>6</strong>; the highlighted one is the current count.</p>
+      <p>🔹 By default the oud has <strong>5 strings</strong>; choosing 6 adds the sixth string, "Sharrar".</p>
+      <p>🔹 Changing the count applies instantly (the page reloads automatically, then Settings opens again), and resets the selected maqam/scale to its default (while hand direction, tuning, and speed stay as they were).</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-12">
       <h3>13. Help Button (?)</h3>
-      <p>The large question mark "؟" below the displayed instrument (next to the language button) opens this exact guide page — anytime you need to review any detail.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_31.jpg" alt="Help button with question mark" style="width:120px;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>The <strong>Help</strong> button (with a question mark "?") in the button row below the displayed instrument, between the instrument button and the Settings button, opens this exact guide page, anytime you need to review any detail.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-help-en.png" alt="Help button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-13">
       <h3>14. Playing a Single Note by Tapping</h3>
-      <p>Besides playing the whole scale or maqam with the player buttons, you can hear any single note directly from the displayed instrument (oud, organ or qanun) by tapping it. A small button next to the microphone button (above the start of the neck) sets which behavior tapping produces — tap it to switch between the two modes below. <strong>The button shows the mode you will switch to when you press it</strong>, not the current one (if it reads "Short note", the current mode is sustained, and pressing it switches to short):</p>
-      <div style="display:flex; gap:14px; align-items:center; justify-content:center; margin:14px 0; flex-wrap:wrap;">
-        <img loading="lazy" decoding="async" src="images/help/help_32.jpg" alt="Sustained note button" style="max-width:180px; border-radius:8px;"/>
-        <img loading="lazy" decoding="async" src="images/help/help_33.jpg" alt="Short note button" style="max-width:180px; border-radius:8px;"/>
-      </div>
-      <p>🔹 <strong>"Sustained note" mode (default):</strong> Tap any note rectangle (in Arabic maqamat or Western scales), and a <strong>continuous reference note</strong> starts (no stopping, and its color turns red) — it keeps sounding even after you lift your finger. This is useful whenever you're unsure you played a certain note correctly: tap its matching rectangle, then play the same spot on your oud (either by fretting the correct position, or by playing the open string), and compare the two sounds to confirm your playing matches the correct note exactly. Tap <strong>the same rectangle</strong> again to stop it immediately and return its color to normal.</p>
-      <p>🔹 <strong>"Short note" mode:</strong> Tap any note rectangle, and a short, natural note (using the real sample sound) plays and fades on its own — you can move quickly between rectangles as if actually playing, with no need to manually stop each note.</p>
-      <p>🔹 <strong>Switching modes while a sustained note is playing:</strong> If you tap the mode-switch button while a sustained note is sounding, it stops automatically right away.</p>
-      <p>🔹 <strong>Switching notes ("Sustained note" mode):</strong> If you tap a second note rectangle while a sustained note is already sounding, the first stops automatically and the new one starts — only one sustained note sounds at any moment.</p>
-      <p>🔹 <strong>Interaction with full scale/maqam playback:</strong> The two systems (single sustained note, and full sequential playback via the player buttons) never run at the same time:</p>
-      <p style="margin-right:18px;">- If you press <strong>▶ Play</strong> while a single sustained note is sounding, the single note stops automatically and full playback begins.</p>
-      <p style="margin-right:18px;">- Conversely: if the scale/maqam is playing sequentially and you tap any note rectangle (in "Sustained note" mode), sequential playback stops automatically and the single sustained note starts instead.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_34.jpg" alt="A note rectangle turning red while its sound plays continuously" style="width:55%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>Besides playing the whole scale or maqam with the player buttons, you can hear any single note directly from the displayed instrument (oud, organ or qanun) by tapping it.</p>
+      <p>🔹 Tap any note rectangle (in Arabic maqamat or Western scales), and a short, natural note (using the real sample sound) plays and fades on its own, so you can move quickly between rectangles as if actually playing.</p>
+      <p>🔹 This is useful whenever you're unsure you played a certain note correctly: tap its matching rectangle, play the same spot on your oud, and compare the two sounds to make sure your playing matches the correct note.</p>
     </div>
 
     <div class="help-section" id="help-sec-en-14">
@@ -11757,33 +11558,29 @@ document.getElementById('shared-playBtn').onclick = async function() {
       <p>🔹 <strong>Choosing the scale type:</strong> Inside the chords menu, there's a row of buttons (Major / Natural Minor / Harmonic Minor / Melodic Minor) letting you switch between the four types directly, and the chords update instantly without needing to close the menu.</p>
       <p>🔹 <strong>Choosing a chord:</strong> The seven chords appear with their degrees (I, ii, iii, IV, V, vi, vii°...) and each chord's full name (like "Do Major" or "Re Minor"). Tap any chord to select it — it plays <strong>instantly</strong> and its three notes light up on the displayed instrument: <strong>blue</strong> in their resting state, briefly turning <strong>red</strong> while the sound is actually playing, then back to blue automatically.</p>
       <p>🔹 <strong>Replaying the chord:</strong> Use the <strong>▶ Play</strong> button in the player below to hear the same chord again anytime.</p>
-      <p>🔹 <strong>Hearing each note alone:</strong> You can also tap any of the three notes directly (using the same sustained-note technique) to check its sound individually, before or instead of hearing the whole chord together.</p>
-      <p>🔹 <strong>Verifying your playing with the microphone:</strong> The 🎤 button above the displayed instrument works with chords too — it checks that you played the three notes one after another in ascending order by actual pitch (from the lowest-sounding note to the highest, regardless of whether it's the root, third, or fifth in theory). Full details are in the "Verifying Your Playing" section below.</p>
+      <p>🔹 <strong>Hearing each note alone:</strong> You can also tap any of the three notes directly to check its sound individually, before or instead of hearing the whole chord together.</p>
+      <p>🔹 <strong>Verifying your playing with the microphone:</strong> The <strong>Microphone</strong> 🎤 button below the displayed instrument works with chords too — it checks that you played the three notes one after another in ascending order by actual pitch (from the lowest-sounding note to the highest, regardless of whether it's the root, third, or fifth in theory). Full details are in the "Verifying Your Playing" section below.</p>
       <p>🔹 <strong>Returning to the scale:</strong> Press the "Circle of Fourths and Fifths" tab at the top of the menu, or choose a new key from the circle, to return to the normal scale display on the displayed instrument.</p>
       <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_35.jpg" alt="Western scale chords list" style="width:55%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     <div class="help-section" id="help-sec-en-15">
       <h3>16. Rating the App</h3>
-      <p>Any visitor can rate the app from 1 to 5 stars, and see the overall average of all ratings.</p>
-      <p>🔹 <strong>Opening the rating page:</strong> Press the <strong>"Rate"</strong> button in the button row below the fretboard (beside the <strong>"About"</strong> button).</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_36.jpg" alt="Rate button at the bottom of the page" style="width:130px;border-radius:6px;display:block;margin:8px auto;"/></div>
-      <p>🔹 <strong>Submitting your rating:</strong> Tap the number of stars that reflects your opinion (you can change your choice before confirming by tapping a different star), then press the <strong>"✓ Confirm Rating"</strong> button to actually submit it — this way a rating never gets saved by mistake if you tap the wrong star. A thank-you message appears after confirming.</p>
-      <p>🔹 <strong>One rating per visitor:</strong> After submitting your rating, you can't submit another one from the same device/browser (the stars become locked), so the overall average stays accurate and reflects each visitor's opinion just once.</p>
-      <p>🔹 <strong>Have feedback or a suggestion?</strong> There's a "Contact Us" link inside the rating page that takes you directly to the app's "About" page (which has the contact links), if you'd like to explain your opinion in more detail (especially if your rating was low and you have a specific reason).</p>
-      <p>🔹 <strong>Overall average:</strong> Shown at the bottom of the rating page for everyone — the average of all submitted ratings, and the number of people who rated.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_37.jpg" alt="The full app rating page" style="width:60%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>You can rate the app and share your opinion on its <strong>Google Play</strong> page, where your rating is seen by everyone thinking of downloading it.</p>
+      <p>🔹 <strong>Opening the rating page:</strong> press the <strong>"Settings"</strong> button below the displayed instrument, then <strong>"Rate the app"</strong> (below "About us"); the app's store page opens so you can choose the stars and write your review.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Have a note or suggestion?</strong> You'll find the contact links on the <strong>"About us"</strong> page inside Settings.</p>
     </div>
     <div class="help-section" id="help-sec-en-16">
       <h3>17. Maqam &amp; Scale Exercises</h3>
       <p>In addition to hearing the full maqam or scale, the app includes an automatic exercise generator that builds a random practice exercise based on the degrees of the selected maqam/scale — it works on both Arabic maqamat and Western scales.</p>
-      <img loading="lazy" decoding="async" src="images/help/help_26.jpg" alt="Exercise mode checkbox and New Exercise button on the audio player" style="max-width:100%; border-radius:8px; margin:8px 0; display:block;">
-      <p>🔹 <strong>Enabling exercise mode:</strong> Next to the "New Exercise" button on the bottom player, there's a small checkbox. When unchecked, the button stays dim/disabled — you're in normal listening mode for the maqam/scale. Checking it activates the button and stops the normal scale if it was playing.</p>
-      <p>🔹 <strong>Generating the first exercise:</strong> Press "New Exercise" (with the checkbox checked) to generate and immediately play the first exercise.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-exercise-en.png" alt="Exercise mode switch and New Exercise button" style="width:260px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Enabling exercise mode:</strong> Next to the "New Exercise" button on the bottom player, there's an <strong>"Exercise mode"</strong> switch. When it is off, the button stays dim/disabled — you're in normal listening mode for the maqam/scale. Turning it on activates the button and stops the normal scale if it was playing.</p>
+      <p>🔹 <strong>Generating the first exercise:</strong> Press "New Exercise" (with Exercise mode on) to generate and immediately play the first exercise.</p>
       <p>🔹 <strong>Exercise patterns:</strong> Each press randomly picks one of six classic patterns found in real instrument method books (broken thirds, arpeggio, sequences, broken fourths, turn pattern, broken sixths) — in a shuffled order that guarantees you'll hear all six before any pattern repeats.</p>
-      <p>🔹 <strong>Controlling the exercise:</strong> Once an exercise is generated, the player buttons (▶ play, ⏹ stop, ⏮ rewind) control that same exercise — you can pause and resume it, or replay it from the start, instead of generating a new one every time. The speed slider affects exercise playback speed exactly like it does the normal scale.</p>
+      <p>🔹 <strong>Controlling the exercise:</strong> Once an exercise is generated, the player buttons (▶ play, ⏹ stop, ⏮ rewind) control that same exercise — you can pause and resume it, or replay it from the start, instead of generating a new one every time. The speed setting affects exercise playback speed exactly like it does the normal scale.</p>
       <p>🔹 <strong>Changing maqam/scale during an exercise:</strong> You can pick a new maqam or root (Arabic) or a new scale type (Western) while exercise mode is on — the current exercise stops automatically, and you stay in exercise mode ready to generate on the new selection with "New Exercise".</p>
-      <p>🔹 <strong>Leaving exercise mode:</strong> Uncheck the box at any time — the exercise stops immediately, the fretboard returns to showing the full normal maqam/scale, and the player buttons control the normal scale again.</p>
+      <p>🔹 <strong>Leaving exercise mode:</strong> Turn off Exercise mode at any time — the exercise stops immediately, the fretboard returns to showing the full normal maqam/scale, and the player buttons control the normal scale again.</p>
       <p>🔹 <strong>Note:</strong> The full maqam/scale stays drawn on the displayed instrument throughout the exercise (not just the notes it uses), and you can tap any note box during an exercise to hear it individually — this automatically stops the exercise.</p>
     </div>
 
@@ -11814,26 +11611,26 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-en-18">
       <h3>19. Verify Your Playing (via Microphone)</h3>
       <p>A feature that lets the app "listen" to you as you play your real instrument, and automatically checks whether you played the displayed maqam, scale, exercise, or chord correctly — note by note.</p>
-      <p>🔹 <strong>General rule for how the microphone works:</strong> once you tap 🎤, it stays continuously in listening mode — even if you switch the maqam, scale, or chord, and even after successfully completing a sequence — and it only stops in one of two cases: tapping the ▶ (normal play) button, or tapping 🎤 itself again to stop it manually.</p>
+      <p>🔹 <strong>General rule for how the microphone works:</strong> once you tap the <strong>Microphone</strong> 🎤 button, it stays continuously in listening mode — even if you switch the maqam, scale, or chord, and even after successfully completing a sequence — and it only stops in one of two cases: tapping the ▶ (normal play) button, or tapping the Microphone button itself again to stop it manually.</p>
       <p>🔹 <strong>Not limited to a specific instrument:</strong> since the feature works by measuring the pitch picked up by your microphone, you can try it with any other instrument you own (piano, violin, guitar...), or you can even take the test using your own voice (humming or singing the target note) instead of playing an instrument — as long as the pitch you produce matches the target frequency, it will be accepted the exact same way.</p>
-      <p>🔹 <strong>Where to find it:</strong> the 🎤 button sits above the displayed instrument, at the top-left (on the same row as the hand-orientation and string-count buttons) — available in every mode: Arabic maqamat, Western scales, exercises, and chords too.</p>
+      <p>🔹 <strong>Where to find it:</strong> the <strong>Microphone</strong> 🎤 button is the second button in the row below the displayed instrument (beside "Favorites") — available in every mode: Arabic maqamat, Western scales, exercises, and chords too.</p>
       <p>🔹 <strong>Before you start:</strong></p>
-      <p>1. Set the "Tuning" from the menu below the player to match your real instrument's tuning (Standard, Half-step down, Full-step down, or Step-and-a-half down) — this matters a lot, since the app compares against frequencies calculated specifically from this setting.<br>
+      <p>1. Set the "Tuning" from the menu below the player to match your real instrument's tuning (from the list, or with the − and + buttons for finer 10-cent steps) — this matters a lot, since the app compares against frequencies calculated specifically from this setting.<br>
       2. Listen to the target maqam, scale, exercise, or chord using the normal ▶ button, as many times as you need, before trying the verification.</p>
       <p>🔹 <strong>How to use it:</strong></p>
-      <p>1. Tap 🎤 — the first time, the browser will ask for microphone access; allow it.<br>
-      2. The button switches to the listening look <span style="display:inline-block; width:24px; height:17px; border-radius:5px; background:#d6524c; vertical-align:middle; position:relative;"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:3px; background:linear-gradient(180deg,#f7c948,#f0a830); box-shadow:0 0 0 1px rgba(0,0,0,0.15);"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,0.15);"></span></span></span> indicating it's actively listening.<br>
+      <p>1. Tap the Microphone button — the first time, the browser will ask for microphone access; allow it.<br>
+      2. The Microphone button turns red while listening, showing that it is actually listening to you at that moment.<br>
       3. Play the notes in order, one at a time, following the same ascending-then-descending sequence that the ▶ button itself plays (for chords: from the lowest-pitched note up to the highest, regardless of whether it's the root, third, or fifth).<br>
       4. The note you're currently expected to play lights up as a full glowing <strong>yellow</strong> box (with its name shown in a dark color on top), so you know exactly where you are.<br>
       5. Each correct note automatically turns <strong>dark green</strong>, and the yellow highlight moves to the next note.<br>
       6. If you play a wrong note, it flashes <strong>red</strong> briefly, then the yellow highlight returns to that same note only, so you can retry it — notes you already played correctly before it stay green and are unaffected, and your progress does not reset to the beginning.<br>
       7. Some maqamat and scales actually use different notes when descending than when ascending (such as maqam Rast, and the Melodic Minor scale) — in these cases, the displayed instrument automatically redraws itself once you reach that note, to reflect the correct position and pitch for the descent exactly.<br>
       8. If you complete the entire sequence correctly from start to finish (ascending and descending), you'll get a congratulatory message, then the first note lights up yellow again and listening continues uninterrupted — ready for another attempt right away.</p>
-      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help_38.jpg" style="width:55%;border-radius:6px;display:block;margin:8px auto;" alt="The microphone button in listening state with the yellow note box"/></div>
-      <p>🔹 <strong>Try multiple maqamat or scales without stopping:</strong> the microphone stays active even if you switch the maqam, root, scale, or select a new chord while listening — it automatically detects the change and starts checking the new content right away, no need to tap 🎤 again for every new maqam you try.</p>
-      <p>🔹 <strong>Note:</strong> if you tap the ▶ (normal play) button while listening, verification stops automatically — since you likely want to hear the new maqam first before testing it, and to avoid the playback sound itself leaking into the microphone. Tap 🎤 again when you're ready to test.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-mic-en.png" alt="Microphone button listening, with the yellow note box" style="width:85%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Try multiple maqamat or scales without stopping:</strong> the microphone stays active even if you switch the maqam, root, scale, or select a new chord while listening — it automatically detects the change and starts checking the new content right away, no need to tap the Microphone button again for every new maqam you try.</p>
+      <p>🔹 <strong>Note:</strong> if you tap the ▶ (normal play) button while listening, verification stops automatically — since you likely want to hear the new maqam first before testing it, and to avoid the playback sound itself leaking into the microphone. Tap the Microphone button again when you're ready to test.</p>
       <p>🔹 <strong>Verifying with Exercise mode ("New Exercise"):</strong> if an exercise is active, verification follows the <strong>exact actual pattern</strong> the exercise generated (thirds, arpeggio, sixths, melodic walk...) in its precise order — not a simple ascending order. So if the exercise asks you to play "1st, 3rd, 5th, 8th, 5th, 3rd, 1st" (an arpeggio pattern, for example), verification asks for that exact same order, even when the same degree repeats at different points in the exercise.</p>
-      <p>🔹 <strong>To stop the attempt manually</strong> at any time, tap 🎤 (or <span style="display:inline-block; width:24px; height:17px; border-radius:5px; background:#d6524c; vertical-align:middle; position:relative;"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:12px; height:12px; border-radius:3px; background:linear-gradient(180deg,#f7c948,#f0a830); box-shadow:0 0 0 1px rgba(0,0,0,0.15);"><span style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:7px; height:7px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,0.15);"></span></span></span>) again.</p>
+      <p>🔹 <strong>To stop the attempt manually</strong> at any time, tap the Microphone button again.</p>
       <p>🔹 <strong>Tips for best accuracy:</strong></p>
       <p>- Play with a clear, sustained sound (let the note ring for at least a second), not a quick light pluck.<br>
       - Stay reasonably close to your device's microphone, in as quiet a place as possible.<br>
@@ -11843,22 +11640,25 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-en-19">
       <h3>20. Favorites</h3>
       <p>A feature that lets you save any maqam together with its letter that you use often, so you can jump back to it later with one tap instead of browsing the list every time.</p>
-      <p>🔹 <strong>Where to find it:</strong> a button with a <strong>star icon ⭐</strong> in the button row below the displayed instrument, beside the appearance button (moon/sun) and the instrument switch button. It stays in exactly the same place when you switch between the oud, the organ and the qanun.</p>
-      <div class="help-svg-wrap" style="text-align:center"><span style="display:inline-block;padding:10px 30px;background:#a3d0ec;border:2px solid #3ab4e8;border-radius:14px;color:#0a2f52;font-weight:800;font-family:'Cairo',sans-serif;">⭐</span></div>
-      <p>🔹 <strong>Adding:</strong> after choosing the maqam you want on the displayed instrument, tap the star button ⭐, then choose "➕ Add current to favorites" — a quick confirmation appears once it's saved.</p>
-      <p>🔹 <strong>Opening and jumping to one:</strong> tap the star button ⭐, then choose "📂 Open favorites" to see a list of everything saved (maqam and letter for each item). Tap any item to jump straight to it on the displayed instrument.</p>
+      <p>🔹 <strong>Where to find it:</strong> the <strong>Favorites</strong> button (with a star ⭐) is the first button in the row below the displayed instrument. It stays in exactly the same place when you switch between the oud, the organ and the qanun.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-fav-en.png" alt="Favorites button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Adding:</strong> after choosing the maqam you want on the displayed instrument, tap the Favorites button and a small menu appears above it, then choose "➕ Add current to favorites" — a quick confirmation appears once it's saved.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-menu-en.png" alt="Favorites menu above the button" style="width:200px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
+      <p>🔹 <strong>Opening and jumping to one:</strong> tap the Favorites button, then choose "📂 Open favorites" to see a list of everything saved (maqam and letter for each item). Tap any item to jump straight to it on the displayed instrument; to close the window, tap "Close".</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-fav-list-en.png" alt="Favorites window" style="width:80%;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
       <p>🔹 <strong>On the qanun:</strong> when you open Favorites while on the qanun, saved maqamat whose tonic is not available on the qanun are hidden, so only what suits the qanun is listed. They all stay saved and reappear when you open Favorites on the oud or the organ. Western scales and chords all appear on the qanun.</p>
-      <p>🔹 <strong>Deleting:</strong> tap ✕ next to any item in the favorites list to remove it.</p>
+      <p>🔹 <strong>Deleting:</strong> tap the red ✕ next to any item in the favorites list and a confirmation message appears; tap "Delete" to remove it permanently, or "Cancel" to keep it.</p>
       <p>🔹 <strong>In Western scales:</strong> the button keeps two separate lists, apart from the Arabic one: <strong>Scales</strong> (root and scale type) and <strong>Chords</strong> (chord, its degree and scale). It saves to the list that matches what you are viewing right now: a regular scale or a chord. In the list window, switch between "Scales" and "Chords" with the buttons at the top.</p>
       <p>🔹 <strong>Exercise mode:</strong> in both Arabic maqamat and Western scales the Favorites button stays visible but disabled (dimmed) while exercise mode is on, and works again when you turn it off.</p>
-      <p>🔹 This feature is specific to the Arabic maqamat side only, and is saved locally on your device.</p>
+      <p>🔹 Favorites are saved locally on your device.</p>
     </div>
 
     <div class="help-section" id="help-sec-en-20">
       <h3>21. Dark mode (app appearance)</h3>
       <p>The app has a dark appearance that is easier on the eyes in low light, alongside the light appearance.</p>
       <p>🔹 <strong>Automatic:</strong> the app follows your device setting — dark if your device is in dark mode, light if it is in light mode.</p>
-      <p>🔹 <strong>Appearance button:</strong> in the button row below the fretboard, on the same side as the microphone button (beside the "Favorites" button) it shows an icon of the appearance you will switch to: a <strong>moon 🌙</strong> (the current appearance is light, pressing makes it dark) or a <strong>sun ☀️</strong> (the current appearance is dark, pressing makes it light). Tap it to switch between them at any time; your choice is saved on your device.</p>
+      <p>🔹 <strong>Dark mode switch:</strong> in <strong>Settings</strong> (the "Display" section); turn it on for the dark appearance or off for the light one, at any time, and your choice is saved on your device.</p>
+      <div class="help-svg-wrap"><img loading="lazy" decoding="async" src="images/help/help-btn-settings-en.png" alt="Settings button" style="width:120px;max-width:100%;border-radius:6px;display:block;margin:8px auto;"/></div>
     </div>
 
     </div>
@@ -12935,6 +12735,9 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
 #dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis;line-height:1.5;padding:0 1px}
 #dzRow.dz-stack .dzb{flex-direction:column;gap:0;padding:1px 2px}
 #dzRow .dzb.dz-off{opacity:.4;pointer-events:none}
+/* قائمة الدوزان بالإنجليزية تُكتب من اليسار إلى اليمين */
+body.dz-en .tuning-row .custom-select-list{direction:ltr !important;text-align:left !important}
+body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left !important}
 .exercise-new-btn:disabled{color:#4f5b67 !important}
 #dzSet .dzs-txt span,#dzSet .dzs-cap,#dzSet .dzs-id span{color:#56636f}
 #dzRow .dzb.dz-listen{background:#ffd6d6;border-color:#e74c3c}
@@ -13170,12 +12973,15 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
     ]));
     Bc.appendChild(card(T('عن التطبيق', 'About'), [
       rowEl('#5b8def', ICO.info, T('من نحن', 'About us'), '', null, { link: function(){ closeSettings(); click($('svgContactBtn')); } }),
-      rowEl('#e5484d', ICO.star, T('قيّم التطبيق', 'Rate the app'), '', null, { link: function(){ closeSettings(); click($('svgRatingBtn')); } })
+      rowEl('#e5484d', ICO.star, T('قيّم التطبيق', 'Rate the app'), '', null, { link: function(){ closeSettings(); window.openRatingModal(); } })
     ]));
   }
   function openSettings(){ if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback(); S.classList.add('open'); renderSettings(); }
   function closeSettings(){ S.classList.remove('open'); S.innerHTML = ''; setTimeout(refresh, 50); }
   window.dzOpenSettings = openSettings;
+  /* «قيّم التطبيق»: يفتح صفحة التطبيق في Google Play للتقييم هناك (بدل صفحة التقييم الداخلية الملغاة) */
+  var PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.youbaju.magamat';
+  window.openRatingModal = function(){ try { window.open(PLAY_URL, '_blank', 'noopener'); } catch(e){ location.href = PLAY_URL; } };
   /* تغيير عدد الأوتار أو اللغة يعيد تحميل الصفحة؛ نعيد فتح الإعدادات بعده ليبقى المستخدم حيث كان */
   function reopenAfterReload(){ try { sessionStorage.setItem('dzReopenSettings', '1'); } catch(e){} }
   try { if (sessionStorage.getItem('dzReopenSettings') === '1') { sessionStorage.removeItem('dzReopenSettings'); setTimeout(openSettings, 600); } } catch(e){}
@@ -13225,29 +13031,7 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
     st.textContent += '\n' + rules.map(function(r){ var i = r.indexOf('{'); var sel = r.slice(0, i).split(',').map(function(x){ return 'html body ' + x.trim(); }).join(','); var body = r.slice(i + 1, -1).split(';').filter(Boolean).map(function(d){ return d + ' !important'; }).join(';'); return sel + '{' + body + '}'; }).join('\n');
   }
 
-  /* أزرار أنواع السلم الغربي (ماجور/مينور...): إذا لامست أرقام الزند (يحدث مع تكبير خط الجوال)
-     نصغّرها قليلاً ونرفعها في المسافة الفارغة تحت زر الدليل، فتبقى بينها وبين الزند مسافة */
-  function clearScalePills(){
-    var sm = document.querySelector('.c-selection-summary'), svg = $('shared-oudSvg');
-    if (!sm || !svg) return;
-    sm.style.removeProperty('scale'); sm.style.removeProperty('translate');
-    if (window.isArabicMode || getComputedStyle(sm).display === 'none') return;
-    var tops = [];
-    svg.querySelectorAll('text').forEach(function(t){ if (/^[0-9\u0660-\u0669]{1,2}$/.test(t.textContent.trim()) && !t.closest('g[id$="Btn"]') && getComputedStyle(t).visibility !== 'hidden') { var b = t.getBoundingClientRect(); if (b.height) tops.push(b.top); } });
-    if (!tops.length) return;
-    var neckTop = Math.min.apply(null, tops), r = sm.getBoundingClientRect(), GAP = 6;
-    if (r.height === 0 || r.bottom + GAP <= neckTop) return;
-    var g = $('westernBtnsRow'), gb = g ? g.getBoundingClientRect().bottom : r.top;
-    var room = neckTop - GAP - (Math.min(r.top, Math.max(gb + 4, 0)));
-    var k = Math.max(0.72, Math.min(1, room / r.height));
-    sm.style.setProperty('transform-origin', 'center bottom');
-    sm.style.setProperty('scale', String(k));
-    var newBottom = r.bottom;  // التصغير حول الحافة السفلية لا يغيّرها، فنرفعها بالقدر اللازم
-    var up = Math.max(0, newBottom + GAP - neckTop);
-    up = Math.min(up, Math.max(0, r.top + r.height * (1 - k) - (gb + 3)));  // لا نرفعها فوق زر الدليل
-    if (up > 0) sm.style.setProperty('translate', '0 ' + (-up) + 'px');
-  }
-  function tick(){ try { document.body.classList.toggle('dz-en', EN()); refresh(); arrangePlayer(); addDark(); clearScalePills(); } catch(e){} }
+  function tick(){ try { document.body.classList.toggle('dz-en', EN()); refresh(); arrangePlayer(); addDark(); } catch(e){} }
   setInterval(tick, 400);
   window.addEventListener('resize', function(){ setTimeout(tick, 60); setTimeout(tick, 400); });
   window.addEventListener('orientationchange', function(){ setTimeout(tick, 300); setTimeout(tick, 900); });
