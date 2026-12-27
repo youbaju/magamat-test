@@ -68,13 +68,13 @@ if(dark){document.documentElement.classList.add("pre-dark");setTimeout(function(
 <meta name="author" content="يوسف باجبير">
 <meta name="robots" content="index, follow">
 <meta name="language" content="Arabic, English">
-<link rel="canonical" href="https://youbaju.github.io/East_West_Magamat/">
+<link rel="canonical" href="https://youbaju.github.io/magamat/">
 
 <!-- Open Graph (مشاركة على وسائل التواصل) -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="المقامات العربية والسلالم الغربية على العود | Arabic Maqamat &amp; Western Scales on Oud">
 <meta property="og:description" content="أول موقع عربي تفاعلي يعرض 46 مقاماً موسيقياً عربياً وسلالم غربية على زند العود بالصوت الحقيقي، بدعم كامل للغتين العربية والإنجليزية. The first interactive Arabic/English website for Arabic maqamat and Western scales on the oud.">
-<meta property="og:url" content="https://youbaju.github.io/East_West_Magamat/">
+<meta property="og:url" content="https://youbaju.github.io/magamat/">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:site_name" content="المقامات العربية على العود">
@@ -91,7 +91,7 @@ if(dark){document.documentElement.classList.add("pre-dark");setTimeout(function(
   "@type": "WebSite",
   "name": "المقامات العربية والسلالم الغربية على العود",
   "alternateName": "Arabic Maqamat and Western Scales on Oud",
-  "url": "https://youbaju.github.io/East_West_Magamat/",
+  "url": "https://youbaju.github.io/magamat/",
   "description": "أول موقع عربي تفاعلي يعرض 46 مقاماً موسيقياً عربياً وسلالم غربية (Major, Natural Minor, Harmonic Minor, Melodic Minor) على زند العود بالصوت الحقيقي، مع دائرة الرابعات والخامسات وكوردات السلالم الغربية. يدعم الموقع اللغتين العربية والإنجليزية بالكامل.",
   "author": {
     "@type": "Person",
@@ -2153,7 +2153,7 @@ function wireCustomSelect(selectEl) {
 
   function currentLabel() {
     const opt = selectEl.options[selectEl.selectedIndex];
-    return opt ? opt.textContent : '';
+    return opt ? (opt.dataset.short || opt.textContent) : '';
   }
 
   function buildList() {
@@ -2161,7 +2161,7 @@ function wireCustomSelect(selectEl) {
     Array.from(selectEl.options).forEach((opt, i) => {
       // نتجاهل أي خيار مخفي (زي حروف الزند اللي تتجاوز عدد الأوتار الحالي 5/6) — نفس
       // المنطق اللي يستخدمه <select> الأصلي (opt.style.display='none' يخفيه من القائمة)
-      if (opt.style.display === 'none') return;
+      if (opt.style.display === 'none' || opt.hidden) return;
       const row = document.createElement('div');
       row.className = 'custom-select-option' + (i === selectEl.selectedIndex ? ' selected' : '');
       row.textContent = opt.textContent;
@@ -2380,12 +2380,60 @@ window.wireCustomSelect = wireCustomSelect;
     </div>
     <div class="tuning-row">
       <label for="shared-tuningSelect">الدوزان : </label>
-      <select class="tuning-select" id="shared-tuningSelect">
-        <option value="0">عالمي (440 Hz)</option>
-        <option value="-1">ناقص نصف تون (415 Hz)</option>
-        <option value="-2">ناقص تون كامل (392 Hz)</option>
-        <option value="-3">ناقص تون ونصف (370 Hz)</option>
-      </select>
+      <button type="button" class="tune-step-btn" id="dzTuneMinus" aria-label="خفض الدوزان 10 سنت">−</button>
+      <select class="tuning-select" id="shared-tuningSelect"></select>
+      <button type="button" class="tune-step-btn" id="dzTunePlus" aria-label="رفع الدوزان 10 سنت">+</button>
+      <script>
+      /* الدوزان بالسنت مثل دوزنها: القائمة كل ربع تون (من + نصف تون إلى − تون و نصف)، و − و + تغيّران 10 سنت.
+         القيمة تُخزَّن بأنصاف التون (مثل القديم تماماً: 0، -0.5، -0.7 ...) فكل ما يقرأ القائمة يبقى يعمل كما هو */
+      (function(){
+        var sel = document.getElementById('shared-tuningSelect');
+        var MIN = -300, MAX = 100, STEP = 10;
+        var TARGETS = [100, 50, 0, -50, -100, -150, -200, -250, -300];
+        function lang(){ try { return localStorage.getItem('oudLanguagePref') || (/^ar/i.test(navigator.language || '') ? 'ar' : 'en'); } catch(e){ return 'ar'; } }
+        function hz(c){ return Math.round(440 * Math.pow(2, c / 1200)); }
+        function name(c, en){
+          var r = Math.round(c), q = Math.round(r / 50);
+          if (r !== q * 50) return (r > 0 ? '+ ' : '− ') + Math.abs(r) + (en ? ' cents' : ' سنت');
+          if (q === 0) return en ? 'Standard' : 'عالمي';
+          var n = Math.abs(q), sg = q > 0 ? '+ ' : '− ';
+          if (en) { if (n === 1) return sg + 'quarter tone'; var st = n / 2; return sg + st + (st === 1 ? ' semitone' : ' semitones'); }
+          var t = Math.floor(n / 4), rem = n % 4, remW = ['', 'ربع', 'نصف', 'ثلاثة أرباع'][rem];
+          var txt = !t ? remW + ' تون' : (t === 1 ? 'تون' : 'تونان') + (rem ? ' و ' + remW : '');
+          return sg + txt;
+        }
+        function val(c){ return String(Math.round(c) / 100); }
+        function build(){
+          var en = lang() === 'en', cur = sel.value;
+          sel.innerHTML = '';
+          TARGETS.forEach(function(c){
+            var o = document.createElement('option');
+            o.value = val(c); o.dataset.short = name(c, en); o.textContent = name(c, en) + '  \u2066(' + hz(c) + ' Hz)\u2069';
+            sel.appendChild(o);
+          });
+          var cu = document.createElement('option'); cu.id = 'dzTuneCustom'; cu.hidden = true; cu.value = 'cu'; sel.appendChild(cu);
+          var saved = null; try { saved = localStorage.getItem('oudTuningPref'); } catch(e){}
+          setCents(cur !== '' && cur !== 'cu' && cur != null ? Math.round(parseFloat(cur) * 100) : (saved !== null ? Math.round(parseFloat(saved) * 100) : 0), false);
+        }
+        function cents(){ var v = parseFloat(sel.value); return isNaN(v) ? 0 : Math.round(v * 100); }
+        function setCents(c, fire){
+          c = Math.max(MIN, Math.min(MAX, Math.round(c / STEP) * STEP));
+          var en = lang() === 'en', v = val(c), cu = document.getElementById('dzTuneCustom');
+          var opt = Array.prototype.find.call(sel.options, function(o){ return o !== cu && o.value === v; });
+          if (opt) { sel.value = v; if (cu) { cu.value = 'cu'; cu.textContent = ''; } }
+          else { cu.value = v; cu.dataset.short = name(c, en); cu.textContent = name(c, en) + '  \u2066(' + hz(c) + ' Hz)\u2069'; sel.value = v; }
+          if (sel._customSelectApi && sel._customSelectApi.refresh) sel._customSelectApi.refresh();
+          var mi = document.getElementById('dzTuneMinus'), pl = document.getElementById('dzTunePlus');
+          if (mi) mi.disabled = c <= MIN; if (pl) pl.disabled = c >= MAX;
+          if (fire) sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        window.dzTune = { build: build, cents: cents, setCents: setCents, name: name };
+        build();
+        document.getElementById('dzTuneMinus').addEventListener('click', function(){ setCents(cents() - STEP, true); });
+        document.getElementById('dzTunePlus').addEventListener('click', function(){ setCents(cents() + STEP, true); });
+        sel.addEventListener('change', function(){ setCents(cents(), false); });
+      })();
+      </script>
       <label for="shared-speedRange">السرعة : </label>
       <div class="speed-slider-inline">
         <button type="button" class="speed-step-btn" id="shared-speedMinus" aria-label="إنقاص السرعة">−</button>
@@ -4005,11 +4053,9 @@ const TAP_PLUCK_DURATION = 1.1; // مدة نغمة "العزف السريع" ب�
 // دوزان مستمرة تبدأ/توقف بالكليك) أو 'short' (نغمة عزف قصيرة فورية بكل كليك، بدون استمرار).
 // نتذكرها بين الجلسات عبر localStorage. الزر المرافق (بجانب زر المايك) يبدّلها ويعرض
 // اسمها الحالي كنص على الزر نفسه
-window.noteClickMode = (function(){
-  try { return localStorage.getItem('oudNoteClickMode') === 'short' ? 'short' : 'long'; } catch(e){ return 'long'; }
-})();
+window.noteClickMode = 'short'; // ألغيت النغمة المستمرة: الضغط على النغمة يعزفها دائماً من ملفات الصوت المسجلة
 window.setNoteClickMode = function(mode){
-  window.noteClickMode = (mode === 'short') ? 'short' : 'long';
+  window.noteClickMode = 'short';
   try { localStorage.setItem('oudNoteClickMode', window.noteClickMode); } catch(e){}
   if (typeof window.updateNoteClickModeBtnLabel === 'function') window.updateNoteClickModeBtnLabel();
 };
@@ -5190,7 +5236,7 @@ window.oudStringMode = localStorage.getItem('oudStringCountPref')
 window.oudCurrentStringCount = window.oudStringMode; // متغيّر عالمي (window) يقدر يوصله أي <script> بالصفحة، بعكس OUD اللي محصور بنفس الـ<script> بس
 
 // نظام اللغة: نقرأ آخر لغة اختارها المستخدم (localStorage، تدوم حتى بعد إغلاق المتصفح)، والعربي افتراضي لأول زيارة
-window.oudLanguage = localStorage.getItem('oudLanguagePref') || 'ar';
+window.oudLanguage = localStorage.getItem('oudLanguagePref') || (function(){ try { return /^ar/i.test(navigator.language || '') ? 'ar' : 'en'; } catch(e) { return 'ar'; } })(); // أول فتح: لغة الجوال
 
 // صور دليل المقامات العربية فقط (السلالم الغربية بلا تغيير): بالوضع الإنجليزي نحمّل النسخة الإنجليزية التي اسمها نفس الاسم + حرف E قبل الامتداد
 // (مثل Rast.png ← RastE.png). لو النسخة الإنجليزية غير موجودة نرجع تلقائياً للنسخة العربية ونتذكّر ذلك فلا نكرر الطلب الفاشل.
@@ -7666,7 +7712,7 @@ window.wxResume = wxResume;
       });
       // عنوان لوحة اختيار المقام نفسه ("فصائل المقامات") كان منسي وما يترجم — إضافة بسيطة بنفس نمط باقي الترجمات هنا
       const panelTitleEl = document.querySelector('.panel-title');
-      if (panelTitleEl && panelTitleEl.textContent.trim() === 'فصائل المقامات') panelTitleEl.textContent = 'Magamat Families';
+      if (panelTitleEl && panelTitleEl.textContent.trim() === 'فصائل المقامات') panelTitleEl.textContent = 'Maqamat Families';
       // عنواني قائمتي "المقام" و"الحرف" كانوا منسيين كمان — نفس المصطلحات المستخدمة أصلاً بصفحة الشرح الإنجليزية (Maqam / Letter)
       document.querySelectorAll('.dropdown-label').forEach(lbl => {
         const t = lbl.textContent.trim();
@@ -9536,7 +9582,8 @@ window.wxResume = wxResume;
       // نحول التردد إلى quartersFromSol
       // صول = 196 Hz، كل ربع تون = 2^(1/24)
       const SOL_FREQ = 196;
-      const quartersFromSol = Math.round(Math.log2(freq / SOL_FREQ) * 24);
+      // بدون تقريب لأقرب ربع تون: الدوزان صار بخطوات 10 سنت، والتقريب كان يضيّعها في السلالم الغربية
+      const quartersFromSol = Math.log2(freq / SOL_FREQ) * 24;
       // مهم: freq اللي وصلنا هنا أصلاً محسوب بالدوزان المطبَّق (من OUD.frequencyAt بمحرك
       // السلالم الغربية) — فنمرر alreadyTuned=true عشان playArNote ما يطبّق الدوزان مرة
       // ثانية من فوق (كان يصير تطبيق مزدوج للدوزان، يخلي السلالم الغربية تُعزف بدوزان خاطئ
@@ -11607,7 +11654,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
     <div class="help-section" id="help-sec-en-4">
       <h3>5. Choosing an Arabic Maqam</h3>
       <p>Press the <strong>☰ Choose Maqam</strong> button to open the menu. Pick the family, then the maqam, then the letter (root). Selecting a maqam will show its default root automatically in the letter list.</p>
-      <p>🔍 <strong>Searching for a maqam:</strong> if you don't know a maqam's family, press the search button next to the “Magamat Families” title at the top of the menu, then type the maqam's name (even part of it) in the app's current language — the search box accepts only English in the English interface and only Arabic in the Arabic interface. Results appear in a table: Maqam, Family and Root. Tap a result and the app jumps straight to its family, maqam and root. Search works on maqam names only, not family names.</p>
+      <p>🔍 <strong>Searching for a maqam:</strong> if you don't know a maqam's family, press the search button next to the “Maqamat Families” title at the top of the menu, then type the maqam's name (even part of it) in the app's current language — the search box accepts only English in the English interface and only Arabic in the Arabic interface. Results appear in a table: Maqam, Family and Root. Tap a result and the app jumps straight to its family, maqam and root. Search works on maqam names only, not family names.</p>
       <p>The letter (root) list appears on all three instruments, but the available letters differ by instrument:</p>
       <p>🔹 <strong>Oud:</strong> the site supports representing the oud with 5 or 6 strings, and the number of available letters for the root depends on the mode:</p>
       <p>In 5-string mode, the app offers <strong>35 letters</strong> divided into quarter-tones — from <strong>Sol (low)</strong> to <strong>Do Jawab</strong> (the bottom-most string for a right-handed player, the top-most for a left-handed player) — to represent any Arabic maqam.</p>
@@ -12866,5 +12913,308 @@ function filterRoots() {
 })();
 })();
 </script>
+<style id="dz-newui-css">
+/* ===== الواجهة الجديدة: صف أزرار واضح تحت الزند + صفحة الإعدادات + مشغّل أوضح ===== */
+/* الأزرار القديمة تبقى تعمل في الخلفية (نضغطها برمجياً)، لكنها لا تظهر */
+#bottomRowLayer,#bottomRowLayer *,#shared-oudSvg #helpBtn,#shared-oudSvg #helpBtn *,#instrumentToggleBtn,#instrumentToggleBtn *,#svgThemeBtn,#svgThemeBtn *,#noteSystemToggleBtn,#noteSystemToggleBtn *,#svgRatingBtn,#svgRatingBtn *,#svgContactBtn,#svgContactBtn *,#langToggleBtn,#langToggleBtn *{visibility:hidden !important}
+#handToggleBtn,#stringCountBtn{visibility:hidden !important}
+#micVerifyHtmlBtn,#noteModeToggleBtn{opacity:0 !important;pointer-events:none !important}
+html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !important;pointer-events:none !important}
+
+#dzRow{position:absolute;z-index:6;display:none;gap:2%;direction:rtl;font-family:'Cairo',sans-serif}
+#dzRow.dz-ltr{direction:ltr}
+#dzRow .dzb{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;background:#a3d0ec;border:2px solid #3ab4e8;border-radius:12px;color:#0a2f52;font-weight:800;cursor:pointer;padding:0 4px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;line-height:1.1;white-space:nowrap;overflow:hidden}
+#dzRow .dzb:active{filter:brightness(.93)}
+#dzRow .dzb:focus{outline:none}#dzRow .dzb:focus-visible{outline:2px solid #0a2f52;outline-offset:1px}
+#dzRow .dzb .dzi{flex:none;display:flex;align-items:center;justify-content:center}
+#dzRow .dzb .dzi img{display:block;height:100%;width:auto}
+#dzRow .dzb .dzl{overflow:hidden;text-overflow:ellipsis}
+#dzRow.dz-stack .dzb{flex-direction:column;gap:1px;padding:2px 2px}
+#dzRow .dzb.dz-off{opacity:.4;pointer-events:none}
+#dzRow .dzb.dz-listen{background:#ffd6d6;border-color:#e74c3c}
+
+/* صفحة الإعدادات */
+#dzSet{position:fixed;inset:0;z-index:100000;background:#f3f5f8;display:none;flex-direction:column;font-family:'Cairo',sans-serif;direction:rtl;color:#0f2236}
+#dzSet.open{display:flex}
+#dzSet.dz-ltr{direction:ltr}
+#dzSet .dzs-head{flex:none;height:48px;display:flex;align-items:center;justify-content:center;position:relative;background:#f8f9fb;border-bottom:1px solid #e3e7ec;padding-top:env(safe-area-inset-top)}
+#dzSet .dzs-title{font-weight:800;font-size:17px}
+#dzSet .dzs-done{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);background:none;border:0;color:#2b8fd6;font:800 16px 'Cairo',sans-serif;cursor:pointer;padding:6px}
+#dzSet .dzs-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#dzSet .dzs-cols{display:flex;gap:18px;max-width:980px;margin:0 auto}
+#dzSet .dzs-col{flex:1;min-width:0}
+@media (orientation:portrait),(max-width:600px){ #dzSet .dzs-cols{flex-direction:column;gap:0;max-width:560px} }
+#dzSet .dzs-card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(16,40,70,.06),0 0 0 1px rgba(16,40,70,.04);overflow:hidden;margin-bottom:14px}
+#dzSet .dzs-cap{font-weight:700;font-size:12px;color:#6b7a89;margin:0 14px 6px}
+#dzSet .dzs-id{display:flex;align-items:center;gap:12px;padding:10px 14px}
+#dzSet .dzs-id img{width:44px;height:44px;border-radius:11px}
+#dzSet .dzs-id b{display:block;font-size:16px;font-weight:800}
+#dzSet .dzs-id span{font-size:12px;font-weight:600;color:#6b7a89}
+#dzSet .dzs-row{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px;border-bottom:1px solid #edf0f4}
+#dzSet .dzs-row:last-child{border-bottom:0}
+#dzSet .dzs-row.dz-link{cursor:pointer}
+#dzSet .dzs-row.dz-dis{opacity:.45;pointer-events:none}
+#dzSet .dzs-tile{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;font-weight:800;font-size:13px}
+#dzSet .dzs-txt{flex:1;min-width:0}
+#dzSet .dzs-txt b{display:block;font-size:14.5px;font-weight:700}
+#dzSet .dzs-txt span{display:block;font-size:11.5px;font-weight:600;color:#6b7a89;margin-top:1px}
+#dzSet .dzs-seg{display:flex;background:#eceff3;border-radius:9px;padding:2px;flex:none}
+#dzSet .dzs-seg button{border:0;background:none;padding:4px 12px;border-radius:7px;font:700 12.5px 'Cairo',sans-serif;color:#5d6b79;cursor:pointer}
+#dzSet .dzs-seg button.on{background:#fff;color:#0f2236;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+#dzSet .dzs-sw{width:46px;height:28px;border-radius:14px;background:#d5dbe2;position:relative;flex:none;border:0;cursor:pointer;padding:0}
+#dzSet .dzs-sw i{position:absolute;top:2px;inset-inline-end:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset .15s}
+#dzSet .dzs-sw.on{background:#2b8fd6}
+#dzSet .dzs-sw.on i{inset-inline-end:auto;inset-inline-start:2px}
+#dzSet .dzs-chev{color:#a3adb8;font-size:20px;font-weight:700}
+
+/* المشغّل */
+.audio-controls .dz-div,.tuning-row .dz-div{flex:none;width:1.5px;align-self:stretch;background:#c5d9ea;margin:2px 2px}
+.tune-step-btn{width:22px;height:22px;flex:0 0 22px;border-radius:5px;border:1px solid #b8d4ea;background:#fff;color:#2a6a8a;font-size:.8rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.tune-step-btn:disabled{opacity:.35;cursor:default}
+.tuning-row .custom-select-wrap{flex:0 1 150px !important;max-width:150px !important}
+.exercise-mode-toggle{gap:6px !important;border:1.5px solid #9cc9ea;border-radius:9px;padding:0 7px;height:30px;background:#fff;color:#0a2f52 !important;font-weight:800}
+.exercise-mode-toggle .dz-extxt{white-space:nowrap}
+.exercise-mode-toggle input[type="checkbox"]{-webkit-appearance:none;appearance:none;width:32px !important;height:19px !important;border-radius:10px;background:#c9d3dd;position:relative;margin:0;cursor:pointer;flex:none;transition:background .15s}
+.exercise-mode-toggle input[type="checkbox"]::after{content:'';position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:right .15s}
+.exercise-mode-toggle input[type="checkbox"]:checked{background:#2b8fd6}
+.exercise-mode-toggle input[type="checkbox"]:checked::after{right:15px}
+/* الأفقي: أزرار أكبر */
+@media (max-height:540px) and (orientation:landscape){
+  .ctrl-btn,.repeat-btn{width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;font-size:.85rem !important}
+  .speed-step-btn,.tune-step-btn{width:28px !important;height:26px !important;flex:0 0 28px !important;font-size:1rem !important}
+  .speed-bpm-value{width:40px !important;min-width:40px !important;font-size:.75rem !important;height:26px}
+  #shared-tuningSelect + .custom-select-wrap .tuning-select,.tuning-row .tuning-select{font-size:.72rem !important;height:26px;line-height:20px}
+  .tuning-row label{font-size:.75rem !important}
+  .exercise-new-btn{height:30px !important;font-size:.72rem !important;padding:0 11px !important}
+  .exercise-mode-toggle{font-size:.68rem !important}
+  .tuning-row{gap:6px !important}
+}
+/* العمودي: بلا أشرطة */
+@media (orientation:portrait){
+  .audio-progress{display:none !important}
+  .speed-range{display:none !important}
+}
+@media (max-width:600px) and (orientation:portrait){
+  .audio-controls{flex-wrap:nowrap !important;justify-content:center !important}
+  .audio-controls .ctrl-btn,.audio-controls .repeat-btn{font-size:.8rem !important}
+  .exercise-mode-toggle{height:30px !important;padding:0 6px !important;font-size:.62rem !important;flex:none !important}
+  .exercise-mode-toggle input[type="checkbox"]{width:28px !important;height:17px !important}
+  .exercise-mode-toggle input[type="checkbox"]::after{width:13px;height:13px}
+  .exercise-mode-toggle input[type="checkbox"]:checked::after{right:13px}
+  .exercise-new-btn{height:30px !important;font-size:.62rem !important;padding:0 8px !important;flex:none !important;white-space:nowrap}
+  .audio-controls{gap:5px !important}
+  .audio-controls .ctrl-btn,.audio-controls .repeat-btn{width:31px !important;height:31px !important;min-width:31px !important;min-height:31px !important;flex:0 0 31px !important}
+  html[lang="en"] .exercise-mode-toggle,body.lang-en .exercise-mode-toggle,.dz-en .exercise-mode-toggle{font-size:.56rem !important}
+  .dz-en .exercise-new-btn{font-size:.56rem !important;padding:0 6px !important}
+  .tuning-row{flex-wrap:nowrap !important;gap:4px !important;justify-content:center !important}
+  .tuning-row label{font-size:.66rem !important}
+  .tuning-row .custom-select-wrap{flex:1 1 auto !important;min-width:0 !important;max-width:118px !important}
+  .tune-step-btn,.speed-step-btn{width:24px !important;height:24px !important;flex:0 0 24px !important;font-size:.85rem !important}
+  .speed-bpm-value{width:30px !important;min-width:30px !important;height:24px;font-size:.68rem !important}
+}
+</style>
+<div id="dzSet" role="dialog" aria-modal="true"></div>
+<script>
+(function(){
+  'use strict';
+  var EN = function(){ return window.oudLanguage === 'en'; };
+  var T = function(a, e){ return EN() ? e : a; };
+  var $ = function(id){ return document.getElementById(id); };
+  var click = function(el){ if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); };
+  var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:100%;height:100%"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+
+  /* ===== صف الأزرار الخمسة ===== */
+  var row = null, B = {};
+  function mkBtn(key, onTap){
+    var b = document.createElement('div');
+    b.className = 'dzb'; b.setAttribute('role', 'button'); b.tabIndex = 0;
+    b.innerHTML = '<span class="dzi"></span><span class="dzl"></span>';
+    b.addEventListener('click', function(e){ e.stopPropagation(); onTap(b); });
+    row.appendChild(b); B[key] = b; return b;
+  }
+  function placeFavUnder(b){
+    var fb = $('favBtn'), wrap = document.querySelector('.shared-oud-wrapper'); if (!fb || !wrap) return;
+    var r = b.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    var st = function(k, v){ fb.style.setProperty(k, v, 'important'); };
+    if (fb.parentNode !== wrap) wrap.appendChild(fb);
+    st('position', 'absolute'); st('right', 'auto'); st('left', (r.left - w.left) + 'px'); st('top', (r.top - w.top) + 'px');
+    st('width', r.width + 'px'); st('height', r.height + 'px'); st('scale', '1');
+  }
+  function build(){
+    var wrap = document.querySelector('.shared-oud-wrapper'); if (!wrap) return false;
+    row = document.createElement('div'); row.id = 'dzRow'; wrap.appendChild(row);
+    mkBtn('fav', function(b){ var fb = $('favBtn'); if (!fb || fb.disabled) return; placeFavUnder(b); fb.click(); });
+    mkBtn('mic', function(){ var m = $('micVerifyHtmlBtn'); if (m) m.click(); });
+    mkBtn('inst', function(){ click($('instrumentToggleBtn')); setTimeout(refresh, 60); setTimeout(refresh, 400); });
+    mkBtn('help', function(){ var h = $('helpBtn'); click(h && (h.querySelector('rect') || h)); });
+    mkBtn('set', function(){ openSettings(); });
+    return true;
+  }
+  function setBtn(b, iconHtml, label, ih){
+    var i = b.firstChild, l = b.lastChild;
+    if (i._h !== iconHtml) { i.innerHTML = iconHtml; i._h = iconHtml; }
+    i.style.height = ih + 'px'; i.style.width = 'auto'; i.style.minWidth = ih + 'px';
+    if (l.textContent !== label) l.textContent = label;
+  }
+  function instInfo(){
+    var t = document.querySelector('#instrumentToggleBtn text'), raw = t ? t.textContent.trim() : '';
+    var map = { 'أورغ': 'الأورغ', 'قانون': 'القانون', 'عود': 'العود' };
+    var im = document.querySelector('#instrumentToggleBtn image.btnIcon'), href = im ? (im.getAttribute('href') || '') : '';
+    return { label: EN() ? raw : (map[raw] || raw), icon: href ? '<img alt="" src="' + href.replace(/"/g, '&quot;') + '">' : '' };
+  }
+  function refresh(){
+    if (!row && !build()) return;
+    var L = $('bottomRowLayer'), wrap = document.querySelector('.shared-oud-wrapper');
+    var r = L ? L.getBoundingClientRect() : null;
+    if (!r || r.width < 40 || r.height < 10 || !wrap) { row.style.display = 'none'; return; }
+    var w = wrap.getBoundingClientRect();
+    var stack = r.width < 520, H = stack ? Math.max(r.height, 50) : r.height;
+    row.style.display = 'flex';
+    row.style.left = (r.left - w.left) + 'px'; row.style.top = (r.top - w.top) + 'px';
+    row.style.width = r.width + 'px'; row.style.height = H + 'px';
+    row.classList.toggle('dz-ltr', EN());
+    row.classList.toggle('dz-stack', stack);
+    var fs = stack ? Math.max(10.5, Math.min(13, H * 0.23)) : Math.max(12, Math.min(16, H * 0.33, r.width / 5 / 7.5));
+    row.style.fontSize = fs + 'px';
+    var ih = stack ? H * 0.34 : H * 0.48;
+    var star = document.querySelector('#favBtn img.btnIcon'), starSrc = star ? star.getAttribute('src') : '';
+    setBtn(B.fav, starSrc ? '<img alt="" src="' + starSrc.replace(/"/g, '&quot;') + '">' : '⭐', T('المفضلة', 'Favorites'), ih);
+    setBtn(B.mic, '<span style="font-size:' + (ih * 0.85) + 'px;line-height:1">🎤</span>', T('الميكروفون', 'Microphone'), ih);
+    var ii = instInfo(); setBtn(B.inst, ii.icon, ii.label, ih * (stack ? 0.9 : 0.85));
+    setBtn(B.help, '<span style="font-weight:900;font-size:' + (ih * 1.0) + 'px;line-height:1">' + T('؟', '?') + '</span>', T('الشرح', 'Help'), ih);
+    setBtn(B.set, '<span style="display:block;width:' + ih * 0.9 + 'px;height:' + ih * 0.9 + 'px">' + GEAR + '</span>', T('الإعدادات', 'Settings'), ih);
+    // لو أطول اسم لا يتسع في زره (مثل Microphone على الجوال العمودي) نصغّر خط الصف كله بالتساوي
+    var lbls = row.querySelectorAll('.dzl'), f = fs;
+    for (var k = 0; k < 8; k++) {
+      var over = false;
+      for (var j = 0; j < lbls.length; j++) if (lbls[j].scrollWidth > lbls[j].clientWidth + 0.5) { over = true; break; }
+      if (!over || f <= 8.5) break;
+      f -= 0.75; row.style.fontSize = f + 'px';
+    }
+    var fb = $('favBtn'); B.fav.classList.toggle('dz-off', !!(fb && (fb.disabled || fb.classList.contains('fav-disabled'))));
+    var mb = $('micVerifyHtmlBtn');
+    B.mic.classList.toggle('dz-listen', !!(mb && mb.classList.contains('listening')));
+    var micHidden = !mb || getComputedStyle(mb).display === 'none' || mb.style.visibility === 'hidden';
+    B.mic.classList.toggle('dz-off', micHidden);
+    if (fb) placeFavUnder(B.fav);
+  }
+
+  /* ===== صفحة الإعدادات ===== */
+  var S = $('dzSet');
+  function organ(){ var s = $('shared-oudSvg'); return !!(s && s.classList.contains('organ-mode')); }
+  function seg(opts, on, onPick){
+    var d = document.createElement('div'); d.className = 'dzs-seg';
+    opts.forEach(function(t, i){ var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (i === on) b.className = 'on'; b.addEventListener('click', function(){ if (i !== on) onPick(i); }); d.appendChild(b); });
+    return d;
+  }
+  function sw(on, onTap){ var b = document.createElement('button'); b.type = 'button'; b.className = 'dzs-sw' + (on ? ' on' : ''); b.innerHTML = '<i></i>'; b.addEventListener('click', onTap); return b; }
+  function rowEl(tileBg, tileHtml, title, sub, ctrl, opts){
+    var r = document.createElement('div'); r.className = 'dzs-row' + (opts && opts.link ? ' dz-link' : '') + (opts && opts.dis ? ' dz-dis' : '');
+    r.innerHTML = '<div class="dzs-tile" style="background:' + tileBg + '">' + tileHtml + '</div><div class="dzs-txt"><b></b>' + (sub ? '<span></span>' : '') + '</div>';
+    r.querySelector('b').textContent = title; if (sub) r.querySelector('span').textContent = sub;
+    if (ctrl) r.appendChild(ctrl);
+    if (opts && opts.link) { var c = document.createElement('span'); c.className = 'dzs-chev'; c.textContent = EN() ? '›' : '‹'; r.appendChild(c); r.addEventListener('click', opts.link); }
+    return r;
+  }
+  function card(cap, rows){ var f = document.createDocumentFragment(); if (cap) { var c = document.createElement('div'); c.className = 'dzs-cap'; c.textContent = cap; f.appendChild(c); } var d = document.createElement('div'); d.className = 'dzs-card'; rows.forEach(function(x){ d.appendChild(x); }); f.appendChild(d); return f; }
+  var ICO = {
+    hand: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.3-5.5-3.5L3.8 14.8a1.5 1.5 0 0 1 2.4-1.8L8 15"/></svg>',
+    str: '<svg viewBox="0 0 24 24" width="18" height="18" stroke="#fff" stroke-width="2"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="#fff"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+    info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#fff"/></svg>'
+  };
+  function later(){ setTimeout(renderSettings, 120); setTimeout(renderSettings, 500); }
+  function renderSettings(){
+    if (!S.classList.contains('open')) return;
+    var en = EN(), org = organ();
+    S.classList.toggle('dz-ltr', en);
+    S.innerHTML = '<div class="dzs-head"><div class="dzs-title"></div><button type="button" class="dzs-done"></button></div><div class="dzs-body"><div class="dzs-cols"><div class="dzs-col" id="dzsA"></div><div class="dzs-col" id="dzsB"></div></div></div>';
+    S.querySelector('.dzs-title').textContent = T('الإعدادات', 'Settings');
+    var done = S.querySelector('.dzs-done'); done.textContent = T('تم', 'Done'); done.addEventListener('click', closeSettings);
+    var A = $('dzsA'), Bc = $('dzsB');
+    var id = document.createElement('div'); id.className = 'dzs-card';
+    id.innerHTML = '<div class="dzs-id"><img alt="" src="icons/icon-192.png"><div><b></b><span></span></div></div>';
+    id.querySelector('b').textContent = T('عود ومقامات', 'Oud & Maqamat');
+    id.querySelector('span').textContent = T('المقامات العربية والسلالم الغربية', 'Arabic maqamat & Western scales');
+    A.appendChild(id);
+    var left = document.body.classList.contains('hand-left-mode');
+    var n = window.oudCurrentStringCount === 6 ? 1 : 0;
+    var ns = $('noteSystemToggleBtn'), nsOff = !ns || ns.classList.contains('ns-off'), letter = window.oudNoteSystem === 'letter';
+    var orgNote = org ? T('غير متاح في الأورغ والقانون.', 'Not available for organ and qanun.') : '';
+    A.appendChild(card(T('العزف', 'Playing'), [
+      rowEl('#7a5af5', ICO.hand, T('اليد', 'Hand'), orgNote || T('للعزف باليد اليسرى يُقلب الزند.', 'For left-handed players, flips the neck.'),
+        seg([T('يمين', 'Right'), T('يسار', 'Left')], left ? 1 : 0, function(){ click($('handToggleBtn')); later(); }), { dis: org }),
+      rowEl('#e08a2e', ICO.str, T('عدد الأوتار', 'Strings'), orgNote,
+        seg(['5', '6'], n, function(){ reopenAfterReload(); click($('stringCountBtn')); later(); }), { dis: org }),
+      rowEl('#2b8fd6', '<span>' + T('دو', 'Do') + '</span>', T('أسماء النغمات', 'Note names'), '',
+        seg([T('دو ري مي', 'Do Re Mi'), 'C D E'], letter ? 1 : 0, function(){ click(ns); later(); }), { dis: nsOff })
+    ]));
+    var dark = !!(window.oudTheme && window.oudTheme.effective() === 'dark');
+    Bc.appendChild(card(T('العرض', 'Display'), [
+      rowEl('#38465f', ICO.moon, T('الوضع الداكن', 'Dark mode'), '', sw(dark, function(){ click($('svgThemeBtn')); later(); })),
+      rowEl('#1fa37a', ICO.globe, T('اللغة', 'Language'), '', seg(['العربية', 'English'], en ? 1 : 0, function(){ reopenAfterReload(); click($('langToggleBtn')); }))
+    ]));
+    Bc.appendChild(card(T('عن التطبيق', 'About'), [
+      rowEl('#5b8def', ICO.info, T('من نحن', 'About us'), '', null, { link: function(){ closeSettings(); click($('svgContactBtn')); } }),
+      rowEl('#e5484d', ICO.star, T('قيّم التطبيق', 'Rate the app'), '', null, { link: function(){ closeSettings(); click($('svgRatingBtn')); } })
+    ]));
+  }
+  function openSettings(){ if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback(); S.classList.add('open'); renderSettings(); }
+  function closeSettings(){ S.classList.remove('open'); S.innerHTML = ''; setTimeout(refresh, 50); }
+  window.dzOpenSettings = openSettings;
+  /* تغيير عدد الأوتار أو اللغة يعيد تحميل الصفحة؛ نعيد فتح الإعدادات بعده ليبقى المستخدم حيث كان */
+  function reopenAfterReload(){ try { sessionStorage.setItem('dzReopenSettings', '1'); } catch(e){} }
+  try { if (sessionStorage.getItem('dzReopenSettings') === '1') { sessionStorage.removeItem('dzReopenSettings'); setTimeout(openSettings, 600); } } catch(e){}
+
+  /* ===== المشغّل: ترتيب أوضح ===== */
+  function arrangePlayer(){
+    var ac = document.querySelector('.audio-controls'), rep = $('shared-repeatBtn'), prog = $('shared-progressBar');
+    var wrapEx = $('exerciseModeToggleWrap'), exNew = $('exerciseNewBtn');
+    if (!ac || !rep || !prog || !wrapEx || !exNew) return;
+    if (!ac._dz) {
+      ac._dz = true;
+      ac.insertBefore(rep, prog);                       // التكرار بجانب أزرار التشغيل
+      var dv = document.createElement('span'); dv.className = 'dz-div dz-exdiv';
+      ac.insertBefore(dv, wrapEx);
+      ac.insertBefore(exNew, wrapEx);                   // «تمرين جديد» ثم «وضع التمرين» (من اليسار)
+      var tx = document.createElement('span'); tx.className = 'dz-extxt'; wrapEx.insertBefore(tx, wrapEx.firstChild);
+      var tr = document.querySelector('.tuning-row'), sp = document.querySelector('label[for="shared-speedRange"]');
+      if (tr && sp) { var d2 = document.createElement('span'); d2.className = 'dz-div'; tr.insertBefore(d2, sp); }
+    }
+    var t = wrapEx.querySelector('.dz-extxt'); if (t) t.textContent = T('وضع التمرين', 'Exercise mode');
+    var dvx = ac.querySelector('.dz-exdiv'); if (dvx) dvx.style.display = (getComputedStyle(wrapEx).display === 'none') ? 'none' : '';
+    var tl = document.querySelector('label[for="shared-tuningSelect"]'); if (tl && !EN()) tl.textContent = 'الدوزان :';
+  }
+
+  /* الوضع الداكن للعناصر الجديدة: نضيف قواعدها إلى ورقة الداكن نفسها فتتبع اختيار المستخدم تلقائياً */
+  function addDark(){
+    var st = $('dark-mode-css'); if (!st || st._dz) return; st._dz = true;
+    var rules = [
+      '#dzRow .dzb{background:#264050;border-color:#3ab4e8;color:#e6eefa}', '#dzRow .dzb.dz-listen{background:#5a2a2a;border-color:#e74c3c}',
+      '#dzSet{background:#121212;color:#e8e8e8}', '#dzSet .dzs-head{background:#1a1a1a;border-color:#2c2c2c}',
+      '#dzSet .dzs-card{background:#1e1e1e;box-shadow:0 0 0 1px #2c2c2c}', '#dzSet .dzs-row{border-color:#2a2a2a}',
+      '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#9aa6b2}', '#dzSet .dzs-seg{background:#2a2f35}',
+      '#dzSet .dzs-seg button{color:#b5bec8}', '#dzSet .dzs-seg button.on{background:#3a424b;color:#fff;box-shadow:none}',
+      '#dzSet .dzs-sw{background:#3a424b}', '#dzSet .dzs-sw.on{background:#2b8fd6}', '#dzSet .dzs-done{color:#5fb0ec}',
+      '.tune-step-btn{background:#1d2a33;border-color:#304554;color:#bdd7f0}',
+      '.exercise-mode-toggle{background:#1d2a33;border-color:#304554;color:#bdd7f0}',
+      '.exercise-mode-toggle input[type="checkbox"]{background:#3a4650}', '.exercise-mode-toggle input[type="checkbox"]:checked{background:#2b8fd6}',
+      '.audio-controls .dz-div,.tuning-row .dz-div{background:#304554}'
+    ];
+    // نرفع الأولوية (html body + !important) لأن ورقة الداكن تأتي قبل قواعد الواجهة الجديدة
+    st.textContent += '\n' + rules.map(function(r){ var i = r.indexOf('{'); var sel = r.slice(0, i).split(',').map(function(x){ return 'html body ' + x.trim(); }).join(','); var body = r.slice(i + 1, -1).split(';').filter(Boolean).map(function(d){ return d + ' !important'; }).join(';'); return sel + '{' + body + '}'; }).join('\n');
+  }
+
+  function tick(){ try { document.body.classList.toggle('dz-en', EN()); refresh(); arrangePlayer(); addDark(); } catch(e){} }
+  setInterval(tick, 400);
+  window.addEventListener('resize', function(){ setTimeout(tick, 60); setTimeout(tick, 400); });
+  window.addEventListener('orientationchange', function(){ setTimeout(tick, 300); setTimeout(tick, 900); });
+  document.addEventListener('click', function(){ setTimeout(tick, 80); }, true);
+  [200, 700, 1500, 3000].forEach(function(ms){ setTimeout(tick, ms); });
+})();
+</script>
+
 </body>
 </html>
