@@ -8612,9 +8612,9 @@ window.wxResume = wxResume;
       }
       // زر إغلاق صريح في الرأس: يضمن وجود مخرج حتى لو غطّت النافذة الصفحة كلها
       const closeBtn = document.createElement('button');
-      closeBtn.textContent = '✕';
+      closeBtn.textContent = isEn ? 'Close' : 'إغلاق';
       closeBtn.setAttribute('aria-label', isEn ? 'Close' : 'إغلاق');
-      closeBtn.style.cssText = 'flex:none;display:inline-flex;align-items:center;justify-content:center;width:' + favPx(30, 34) + 'px;height:' + favPx(30, 34) + 'px;border-radius:50%;border:1px solid #bfe3f5;background:#eaf6fc;color:#1a5fa8;font-size:' + favPx(14, 16) + 'px;cursor:pointer;padding:0;margin-inline-start:auto;';
+      closeBtn.style.cssText = 'flex:none;display:inline-flex;align-items:center;justify-content:center;height:' + favPx(30, 34) + 'px;padding:0 ' + favPx(12, 16) + 'px 2px;border-radius:9px;border:1.5px solid #3ab4e8;background:transparent;color:#1a5fa8;font-family:inherit;font-weight:800;font-size:' + favPx(14, 16) + 'px;white-space:nowrap;cursor:pointer;margin-inline-start:auto;';
       closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeFavList(); });
       head.appendChild(closeBtn);
       box.appendChild(head);
@@ -13225,7 +13225,29 @@ html body #favBtn,html body #favBtn.fav-disabled,html body #favBtn *{opacity:0 !
     st.textContent += '\n' + rules.map(function(r){ var i = r.indexOf('{'); var sel = r.slice(0, i).split(',').map(function(x){ return 'html body ' + x.trim(); }).join(','); var body = r.slice(i + 1, -1).split(';').filter(Boolean).map(function(d){ return d + ' !important'; }).join(';'); return sel + '{' + body + '}'; }).join('\n');
   }
 
-  function tick(){ try { document.body.classList.toggle('dz-en', EN()); refresh(); arrangePlayer(); addDark(); } catch(e){} }
+  /* أزرار أنواع السلم الغربي (ماجور/مينور...): إذا لامست أرقام الزند (يحدث مع تكبير خط الجوال)
+     نصغّرها قليلاً ونرفعها في المسافة الفارغة تحت زر الدليل، فتبقى بينها وبين الزند مسافة */
+  function clearScalePills(){
+    var sm = document.querySelector('.c-selection-summary'), svg = $('shared-oudSvg');
+    if (!sm || !svg) return;
+    sm.style.removeProperty('scale'); sm.style.removeProperty('translate');
+    if (window.isArabicMode || getComputedStyle(sm).display === 'none') return;
+    var tops = [];
+    svg.querySelectorAll('text').forEach(function(t){ if (/^[0-9\u0660-\u0669]{1,2}$/.test(t.textContent.trim()) && !t.closest('g[id$="Btn"]') && getComputedStyle(t).visibility !== 'hidden') { var b = t.getBoundingClientRect(); if (b.height) tops.push(b.top); } });
+    if (!tops.length) return;
+    var neckTop = Math.min.apply(null, tops), r = sm.getBoundingClientRect(), GAP = 6;
+    if (r.height === 0 || r.bottom + GAP <= neckTop) return;
+    var g = $('westernBtnsRow'), gb = g ? g.getBoundingClientRect().bottom : r.top;
+    var room = neckTop - GAP - (Math.min(r.top, Math.max(gb + 4, 0)));
+    var k = Math.max(0.72, Math.min(1, room / r.height));
+    sm.style.setProperty('transform-origin', 'center bottom');
+    sm.style.setProperty('scale', String(k));
+    var newBottom = r.bottom;  // التصغير حول الحافة السفلية لا يغيّرها، فنرفعها بالقدر اللازم
+    var up = Math.max(0, newBottom + GAP - neckTop);
+    up = Math.min(up, Math.max(0, r.top + r.height * (1 - k) - (gb + 3)));  // لا نرفعها فوق زر الدليل
+    if (up > 0) sm.style.setProperty('translate', '0 ' + (-up) + 'px');
+  }
+  function tick(){ try { document.body.classList.toggle('dz-en', EN()); refresh(); arrangePlayer(); addDark(); clearScalePills(); } catch(e){} }
   setInterval(tick, 400);
   window.addEventListener('resize', function(){ setTimeout(tick, 60); setTimeout(tick, 400); });
   window.addEventListener('orientationchange', function(){ setTimeout(tick, 300); setTimeout(tick, 900); });
