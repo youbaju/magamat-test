@@ -2306,7 +2306,12 @@ window.wireCustomSelect = wireCustomSelect;
         if (!K) return; var st = K.prototype.start;
         K.prototype.start = function(){ lastSnd = Date.now(); return st.apply(this, arguments); };
       });
-      var freshen = function(){ if (lastSnd && Date.now() - lastSnd > 4000) { lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      var away = false;
+      var freshen = function(){ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      /* بعد قفل الشاشة أو الخروج من المتصفح ثم الرجوع: قد يتوقف الصوت نهائياً، فننشئ محركاً جديداً عند أول لمسة بعد الرجوع */
+      document.addEventListener('visibilitychange', function(){ if (document.hidden) away = true; });
+      window.addEventListener('pagehide', function(){ away = true; });
+      window.addEventListener('pageshow', function(e){ if (e.persisted) away = true; });
       ['touchstart', 'pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, freshen, { capture: true, passive: true }); });
     }
   } catch(e){}
@@ -2775,6 +2780,10 @@ try{if(sessionStorage.getItem('dzReopenSettings')==='1'){var _sn=JSON.parse(sess
 #mqSearch .mq-empty{text-align:center;color:#778;font-size:1.15rem;padding:60px 10px}
 </style>
 <style id="dark-mode-css" media="(prefers-color-scheme: dark)">
+html body #sharedOudArea .tune-step-btn,html body #sharedOudArea .speed-step-btn{background:#264050 !important;border:1.5px solid #3ab4e8 !important;color:#e6eefa !important}
+html body #sharedOudArea .tune-step-btn:active,html body #sharedOudArea .speed-step-btn:active{background:#2f5068 !important}
+html body #sharedOudArea .tuning-row .custom-select-wrap .tuning-select,html body #sharedOudArea .speed-bpm-value{background-color:#1b2d3b !important;border:1.5px solid #3ab4e8 !important;color:#f2f6fa !important}
+
 @media (orientation:landscape) and (max-height:500px){
  html body #sharedOudArea .audio-player::before,html body #sharedOudArea .audio-progress,html body #sharedOudArea .tuning-row::before,html body #sharedOudArea .tuning-row::after{background:#1d2a35 !important;border-color:#3d6683 !important}
  html body #sharedOudArea .audio-controls .dz-exdiv,html body #sharedOudArea .audio-time,html body #sharedOudArea .audio-player::after{background:#3d6683 !important}
@@ -13538,7 +13547,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
  #sharedOudArea .speed-bpm-value{width:100% !important;height:44px !important;font-size:17px !important;box-sizing:border-box;margin:0 !important}
 }
 @media (max-width:600px) and (orientation:portrait){
- #sharedOudArea .tuning-row .custom-select-wrap,#sharedOudArea .tuning-row .custom-select-wrap > *{max-width:none !important;width:100% !important}
+ #sharedOudArea .tuning-row .custom-select-wrap,#sharedOudArea .tuning-row .custom-select-wrap > .tuning-select{max-width:none !important;width:100% !important}
  #cSelectionSummary .now-playing{display:none !important}
 }
 
@@ -13557,7 +13566,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
  #cSelectionSummary.c-selection-summary{top:126px !important;bottom:auto !important;height:auto !important}
  #cSelectionSummary .scale-buttons{gap:6px !important}
  #cSelectionSummary .scale-btn{font-size:15px !important;padding:3px 14px !important;line-height:1.6 !important}
- #arHarfLabel{font-size:15px !important;padding:6px 18px !important}
+ #arHarfLabel{font-size:15px !important;padding:4px 16px !important;transform:translate(-50%,-50%) translateY(-9px) !important}
 }
 @media (max-width:600px) and (orientation:portrait) and (max-height:700px){
  #cSelectionSummary.c-selection-summary{top:120px !important}
@@ -13740,13 +13749,36 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
  body.dz-en #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{padding:0 20px 0 5px !important;background-position:right 5px center !important}
 }
 @media (max-width:600px) and (orientation:portrait){
- #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:19px !important;font-weight:700 !important;line-height:40px !important;text-align:center !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:16px !important;font-weight:600 !important;line-height:40px !important;text-align:center !important}
 }
 @media (max-width:600px) and (orientation:portrait){
  #sharedOudArea .audio-controls::before{content:'';grid-column:1 / -1;grid-row:1;align-self:stretch;justify-self:stretch;margin:-6px -4px;background:#cfe6f8;border:1.5px solid #86bfe6;border-radius:18px}
  #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{grid-row:1;position:relative;z-index:1}
  #sharedOudArea #shared-rewindBtn{grid-column:1}#sharedOudArea #shared-playBtn{grid-column:2}#sharedOudArea #shared-stopBtn{grid-column:3}#sharedOudArea #shared-repeatBtn{grid-column:4}
  #sharedOudArea .audio-controls{row-gap:16px !important;padding-top:6px}
+}
+body.dz-en .custom-select-list.dz-tune-list{direction:ltr !important;text-align:left !important}
+body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:left !important}
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{height:25px !important;min-height:25px !important}
+ #sharedOudArea #exerciseModeToggleWrap{align-self:end !important;margin-bottom:1px !important}
+ #sharedOudArea #exerciseNewBtn{align-self:start !important;margin-top:1px !important}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea #exerciseNewBtn::before{content:'+' !important;font-size:20px !important;font-weight:800 !important;line-height:1}
+ body:not(.dz-en) #sharedOudArea #exerciseNewBtn{direction:rtl !important}
+ #sharedOudArea #exerciseNewBtn{position:relative !important;justify-content:center !important}
+ #sharedOudArea #exerciseNewBtn::before{position:absolute;top:50%;transform:translateY(-52%)}
+ body:not(.dz-en) #sharedOudArea #exerciseNewBtn::before{left:14px;right:auto}
+ body.dz-en #sharedOudArea #exerciseNewBtn::before{left:14px;right:auto}
+
+ body.dz-en #sharedOudArea #exerciseNewBtn{direction:ltr !important}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea #exerciseNewBtn::before{content:none !important;display:none !important}
+ #sharedOudArea #exerciseNewBtn{padding:0 8px !important}
+ #sharedOudArea #exerciseNewBtn::after{content:'جديد +' !important;font-size:15px !important;font-weight:800 !important}
+ body.dz-en #sharedOudArea #exerciseNewBtn::after{content:'New +' !important}
 }
 </style>
 <script>
@@ -13795,6 +13827,16 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 
+
+/* قائمة الدوزان: ننقلها لأعلى الصفحة حتى لا تغطيها أزرار الصف تحت الزند عند فتحها */
+(function(){
+  function go(){
+    var l=document.querySelector('#sharedOudArea .tuning-row .custom-select-list');
+    if(!l){ setTimeout(go,500); return; }
+    l.classList.add('dz-tune-list'); l.style.zIndex='100001'; document.body.appendChild(l);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
 </script>
 </body>
 </html>
