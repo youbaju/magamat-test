@@ -3544,6 +3544,8 @@ window.isArabicMode = false;
       const micVerifyMode = window.chordModeActive ? 'chord' : (window.isArabicMode ? 'arabic_maqam' : 'western_scale');
       window.gtag('event', 'mic_verify_start', { verify_mode: micVerifyMode });
     }
+    // الآيفون: محركات الصوت المنشأة قبل تبديل نوع الجلسة تصير صامتة، فنغلقها ليُنشأ محرك جديد إذا لمس المستخدم نغمة ليسمعها أثناء الاستماع
+    try { if (navigator.audioSession) window.dispatchEvent(new Event('dz-audio-reset')); } catch(e){}
     audioCtxMic = new (window.AudioContext || window.webkitAudioContext)();
     try { if (audioCtxMic.state !== 'running') audioCtxMic.resume(); } catch(e){} // الآيفون ينشئه متوقفاً بعد انتظار الإذن
     const source = audioCtxMic.createMediaStreamSource(micStream);
@@ -3565,7 +3567,9 @@ window.isArabicMode = false;
     rafId = null;
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (audioCtxMic) { try { audioCtxMic.close(); } catch(e){} audioCtxMic = null; }
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} // نرجع لنوع «تشغيل» فيُسمع الصوت مع زر الصامت
+    // نرجع لنوع «تشغيل» فيُسمع الصوت مع زر الصامت. الآيفون يُبقي محركات الصوت القديمة صامتة بعد استعمال المايكروفون،
+    // فنغلقها ليُنشأ محرك جديد عند أول تشغيل (العينات المحمّلة تبقى كما هي ولا يُعاد تحميلها)
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; window.dispatchEvent(new Event('dz-audio-reset')); } } catch(e){}
     waitingForSilenceAfterSuccess = false; // نلغي انتظار الصمت لو كان شغال، ما فيه داعي له بعد الإيقاف اليدوي
     quietStreakStart = 0;
     updateMicBtnVisual();
@@ -6730,6 +6734,7 @@ document.querySelectorAll('.scale-btn').forEach(b => {
    STAGE 2.5: محرك الصوت (Web Audio synth يحاكي نغمة العود)
 ===================================================================== */
 let audioCtx = null;
+window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; } });
 function getAudioContext(){
   if(!audioCtx){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -8750,6 +8755,7 @@ window.wxResume = wxResume;
     const audioTime = document.getElementById('shared-audioTime');
 
     let arAudioCtx = null;
+    window.addEventListener('dz-audio-reset', function(){ if (arAudioCtx) { try { arAudioCtx.close(); } catch(e){} arAudioCtx = null; } });
     function getAudioContext() {
       if (!arAudioCtx) arAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (arAudioCtx.state === 'suspended' || arAudioCtx.state === 'interrupted') arAudioCtx.resume();
@@ -10943,6 +10949,7 @@ window.wxResume = wxResume;
       if (activePage && activePage.id === 'page-maqamat') showMaqam();
     }, 100);
 
+    window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; } });
     function getAudioContext() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') audioCtx.resume(); // كانت ناقصة هنا (موجودة بس بنسخة تانية معطّلة فعلياً بسبب تعريف مكرر لنفس الدالة بنفس النطاق)
