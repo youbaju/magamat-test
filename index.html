@@ -2290,6 +2290,20 @@ window.wireCustomSelect = wireCustomSelect;
     }
   } catch(e){}
   // للإصدارات الأقدم من iOS: تشغيل مقطع صامت قصير جداً عند أول لمسة يحوّل الصوت إلى نوع «تشغيل»
+  /* الآيفون والآيباد: بعد ثوانٍ من سكون الصوت قد يبقى محرك الصوت «يعمل» ظاهرياً لكنه صامت فعلياً (ويعود فقط بإغلاق التطبيق وفتحه).
+     نسجّل وقت آخر صوت، فإذا لمس المستخدم الشاشة بعد سكون أطول من ٤ ثوانٍ نغلق المحركات القديمة ليُنشأ محرك جديد في نفس اللمسة */
+  try {
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      var lastSnd = 0;
+      [window.AudioBufferSourceNode, window.OscillatorNode].forEach(function(K){
+        if (!K) return; var st = K.prototype.start;
+        K.prototype.start = function(){ lastSnd = Date.now(); return st.apply(this, arguments); };
+      });
+      var freshen = function(){ if (lastSnd && Date.now() - lastSnd > 4000) { lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      ['touchstart', 'pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, freshen, { capture: true, passive: true }); });
+    }
+  } catch(e){}
   var done = false;
   function unlock(){
     if (done) return; done = true;
@@ -6734,7 +6748,7 @@ document.querySelectorAll('.scale-btn').forEach(b => {
    STAGE 2.5: محرك الصوت (Web Audio synth يحاكي نغمة العود)
 ===================================================================== */
 let audioCtx = null;
-window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; } });
+window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { const old = audioCtx; audioCtx = null; setTimeout(function(){ try { old.close(); } catch(e){} }, 8000); } }); /* نؤخر إغلاق المحرك القديم حتى يكتمل أي تحميل عينات جارٍ عليه */
 function getAudioContext(){
   if(!audioCtx){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -8755,7 +8769,7 @@ window.wxResume = wxResume;
     const audioTime = document.getElementById('shared-audioTime');
 
     let arAudioCtx = null;
-    window.addEventListener('dz-audio-reset', function(){ if (arAudioCtx) { try { arAudioCtx.close(); } catch(e){} arAudioCtx = null; } });
+    window.addEventListener('dz-audio-reset', function(){ if (arAudioCtx) { const old = arAudioCtx; arAudioCtx = null; setTimeout(function(){ try { old.close(); } catch(e){} }, 8000); } }); /* نؤخر إغلاق المحرك القديم حتى يكتمل أي تحميل عينات جارٍ عليه */
     function getAudioContext() {
       if (!arAudioCtx) arAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (arAudioCtx.state === 'suspended' || arAudioCtx.state === 'interrupted') arAudioCtx.resume();
@@ -10949,7 +10963,7 @@ window.wxResume = wxResume;
       if (activePage && activePage.id === 'page-maqamat') showMaqam();
     }, 100);
 
-    window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; } });
+    window.addEventListener('dz-audio-reset', function(){ if (audioCtx) { const old = audioCtx; audioCtx = null; setTimeout(function(){ try { old.close(); } catch(e){} }, 8000); } }); /* نؤخر إغلاق المحرك القديم حتى يكتمل أي تحميل عينات جارٍ عليه */
     function getAudioContext() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') audioCtx.resume(); // كانت ناقصة هنا (موجودة بس بنسخة تانية معطّلة فعلياً بسبب تعريف مكرر لنفس الدالة بنفس النطاق)
