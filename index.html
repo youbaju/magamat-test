@@ -2272,6 +2272,37 @@ window.wireCustomSelect = wireCustomSelect;
 </script>
 </head>
 <body>
+<script>/* الآيفون: زر الصامت يكتم صوت التطبيق في المتصفح. نجعل الصوت من نوع «تشغيل» فيُسمع مع الوضع الصامت كأي تطبيق موسيقى */
+(function(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+  /* الآيفون قد يوقف محرك الصوت (حالة suspended أو interrupted) عند إغلاق التطبيق وفتحه أو عند مكالمة،
+     ولا يعيده إلا بلمسة من المستخدم: نتتبّع كل محركات الصوت ونعيد تشغيل أي محرك متوقف عند كل لمسة أو عودة للتطبيق */
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext, ctxs = [];
+    if (AC) {
+      var Wrapped = function(opts){ var c = opts ? new AC(opts) : new AC(); ctxs.push(c); return c; };
+      Wrapped.prototype = AC.prototype;
+      window.AudioContext = Wrapped; if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+      var wake = function(){ ctxs.forEach(function(c){ try { if (c.state !== 'running' && c.state !== 'closed') c.resume(); } catch(e){} }); };
+      ['touchstart', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, wake, { capture: true, passive: true }); });
+      document.addEventListener('visibilitychange', function(){ if (!document.hidden) wake(); });
+      window.addEventListener('pageshow', wake);
+    }
+  } catch(e){}
+  // للإصدارات الأقدم من iOS: تشغيل مقطع صامت قصير جداً عند أول لمسة يحوّل الصوت إلى نوع «تشغيل»
+  var done = false;
+  function unlock(){
+    if (done) return; done = true;
+    try {
+      var a = document.createElement('audio');
+      a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.loop = false;
+      a.src = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+      var pr = a.play(); if (pr && pr.catch) pr.catch(function(){ done = false; });
+    } catch(e){ done = false; }
+  }
+  ['touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, unlock, { capture: true, passive: true }); });
+})();
+</script>
 <script>/* صورة صفحة الإعدادات من قبل إعادة التحميل (تُزال عند ظهور الصفحة الحقيقية) */
 try{if(sessionStorage.getItem('dzReopenSettings')==='1'){var _sn=JSON.parse(sessionStorage.getItem('dzSnap')||'null');sessionStorage.removeItem('dzSnap');if(_sn&&_sn.html){var _st=document.createElement('style');_st.id='dzSnapCss';_st.textContent=_sn.css;document.head.appendChild(_st);var _dv=document.createElement('div');_dv.id='dzSnap';_dv.className=_sn.cls;_dv.innerHTML=_sn.html;document.body.appendChild(_dv);var _b=_dv.querySelector('.dzs-body');if(_b&&_sn.z)_b.style.zoom=_sn.z;}}}catch(e){}
 </script>
@@ -3600,7 +3631,7 @@ window.isArabicMode = false;
     if (typeof window.stopAllOudPlayback === 'function') window.stopAllOudPlayback();
     // نفس فحص استئناف السياق الصوتي (بالأسفل بحلقة الاستماع)، بس هنا بأقرب لحظة ممكنة
     // من التفاعل نفسه (مو بس بالتِك التالي)
-    if (audioCtxMic && audioCtxMic.state === 'suspended') {
+    if (audioCtxMic && (audioCtxMic.state === 'suspended' || audioCtxMic.state === 'interrupted')) {
       audioCtxMic.resume();
     }
     // نعيد القراءة من جديد بعد أي إعادة رسم جانبية محتملة، عشان نضمن نمسك العناصر
@@ -3703,7 +3734,7 @@ window.isArabicMode = false;
     // كإجراء توفير طاقة، أحياناً بمجرد أي تفاعل بالصفحة (زي اختيار مقام جديد) — لو صار
     // هذا، الكشف يفضل معطّل تماماً (يرجع بيانات فاضية) بصمت بدون أي خطأ ظاهر. نتأكد
     // نستأنفه فوراً كل إطار لو لقيناه معلّق، بدل ما يفضل ميت للأبد بصمت
-    if (audioCtxMic && audioCtxMic.state === 'suspended') {
+    if (audioCtxMic && (audioCtxMic.state === 'suspended' || audioCtxMic.state === 'interrupted')) {
       audioCtxMic.resume();
     }
 
@@ -6698,7 +6729,7 @@ function getAudioContext(){
   if(!audioCtx){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-  if(audioCtx.state === 'suspended') audioCtx.resume();
+  if(audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') audioCtx.resume();
   return audioCtx;
 }
 
@@ -8712,7 +8743,7 @@ window.wxResume = wxResume;
     let arAudioCtx = null;
     function getAudioContext() {
       if (!arAudioCtx) arAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (arAudioCtx.state === 'suspended') arAudioCtx.resume();
+      if (arAudioCtx.state === 'suspended' || arAudioCtx.state === 'interrupted') arAudioCtx.resume();
       return arAudioCtx;
     }
     // نكشف نفس الـ AudioContext الحقيقي عالمياً — عشان أي مشغّل تاني بالصفحة (السلم الغربي
@@ -8734,8 +8765,9 @@ window.wxResume = wxResume;
     // 'running') قبل ما نعتبره جاهز فعلاً لجدولة نغمات دقيقة التوقيت
     window.ensureOudAudioReady = function() {
       const ctx = getAudioContext();
-      if (ctx.state === 'suspended') {
-        return ctx.resume().catch(() => {}).then(() => new Promise(resolve => setTimeout(resolve, 120)));
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') { // interrupted: حالة خاصة بالآيفون بعد إغلاق التطبيق وفتحه
+        // لا ننتظر للأبد: إن لم يستجب الآيفون خلال أقل من ثانية نكمل (فلا يعلق زر التشغيل)
+        return Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 900))]).then(() => new Promise(resolve => setTimeout(resolve, 120)));
       }
       return Promise.resolve();
     };
@@ -10904,7 +10936,7 @@ window.wxResume = wxResume;
 
     function getAudioContext() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume(); // كانت ناقصة هنا (موجودة بس بنسخة تانية معطّلة فعلياً بسبب تعريف مكرر لنفس الدالة بنفس النطاق)
+      if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') audioCtx.resume(); // كانت ناقصة هنا (موجودة بس بنسخة تانية معطّلة فعلياً بسبب تعريف مكرر لنفس الدالة بنفس النطاق)
       return audioCtx;
     }
 
@@ -10967,7 +10999,7 @@ document.getElementById('shared-playBtn').onclick = async function() {
   if (typeof window.stopAnySustainedNote === 'function') window.stopAnySustainedNote();
   if (typeof window.resetChordPlayer === 'function') window.resetChordPlayer();
   const ctx = getAudioContext();
-  if (ctx.state === 'suspended') await ctx.resume();
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') await Promise.race([ctx.resume().catch(function(){}), new Promise(function(r){ setTimeout(r, 900); })]);
   if (isPlaying) {
     pauseOffset = ctx.currentTime - startTime;
     // إلغاء onended قبل الإيقاف
@@ -12823,8 +12855,8 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   .exercise-mode-toggle{font-size:.68rem !important}
   .tuning-row{gap:6px !important}
 }
-/* العمودي: بلا أشرطة */
-@media (orientation:portrait){
+/* الجوال العمودي فقط: بلا أشرطة (الأجهزة اللوحية العمودية تتسع للأشرطة فتبقى) */
+@media (orientation:portrait) and (max-width:600px){
   .audio-progress{display:none !important}
   .speed-range{display:none !important}
 }
