@@ -2304,6 +2304,22 @@ window.wireCustomSelect = wireCustomSelect;
       ['touchstart', 'pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, freshen, { capture: true, passive: true }); });
     }
   } catch(e){}
+  /* نسجّل حتى متى يرن صوت التطبيق نفسه، حتى لا يلتقطه المايكروفون ويحسبه عزفاً من المستخدم (مثل لمس نغمة لسماعها أثناء الاستماع) */
+  try {
+    window.__dzSndUntil = 0;
+    [window.AudioBufferSourceNode, window.OscillatorNode].forEach(function(K){
+      if (!K) return; var st = K.prototype.start;
+      K.prototype.start = function(when){
+        try {
+          var dur = (this.buffer && this.buffer.duration) ? Math.min(this.buffer.duration, 2) : 1.5;
+          var lead = (typeof when === 'number' && this.context) ? Math.max(0, when - this.context.currentTime) : 0;
+          var until = performance.now() + (lead + dur) * 1000 + 250;
+          if (until > window.__dzSndUntil) window.__dzSndUntil = until;
+        } catch(e){}
+        return st.apply(this, arguments);
+      };
+    });
+  } catch(e){}
   var done = false;
   function unlock(){
     if (done) return; done = true;
@@ -3749,6 +3765,12 @@ window.isArabicMode = false;
     }
 
     if (performance.now() < micSettleUntil) {
+      rafId = requestAnimationFrame(listenLoop);
+      return;
+    }
+    // صوت التطبيق نفسه يرن الآن (نغمة لمسها المستخدم ليسمعها، أو نغمة ممدودة بالضغط المطوّل): لا نحسبه عزفاً
+    if (performance.now() < (window.__dzSndUntil || 0) || (typeof currentSustainedNote !== 'undefined' && currentSustainedNote)) {
+      recentFreqReadings = [];
       rafId = requestAnimationFrame(listenLoop);
       return;
     }
