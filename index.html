@@ -2552,7 +2552,7 @@ try{if(sessionStorage.getItem('dzReopenSettings')==='1'){var _sn=JSON.parse(sess
       <li>
         <div class="left-opt"><input type="radio" name="maqam" id="r5b"><label for="r5b">العجم</label></div>
         <div class="sep"></div>
-        <div class="right-opt"><label for="r5a" style="color:#aaa;">أخرى</label><input type="radio" name="maqam" id="r5a" disabled></div>
+        <div class="right-opt"><label for="r5a">أخرى</label><input type="radio" name="maqam" id="r5a"></div>
       </li>
     </ul>
     <div class="dropdown-label">اختر المقام من القائمة</div>
@@ -2836,7 +2836,7 @@ h1{color:#d6c4a0}
 .mit-title{color:#ebe4e0}
 .mit-close:hover{color:#d6827d}
 .mit-cell{border:1px solid #3c3c3c}
-.mit-cell.value{background:#27231b;color:#ebe4e0}
+.mit-cell.value{background:#27231b;color:#1b1410}
 .circle-zoom-note{color:#7da3d6}
 .no-result{background:rgba(23,23,23,0.95)}
 #page-help, #page-help-en{background:#171717}
@@ -3523,11 +3523,14 @@ window.isArabicMode = false;
     recentFreqReadings = [];
     lastSequenceSignature = sequenceSignature(expectedSequence);
     resetAllNotesVisual();
+    // الآيفون: نوع جلسة الصوت «تشغيل» (لتجاوز زر الصامت) يمنع استقبال المايكروفون، فنحوّلها إلى «تشغيل و تسجيل» أثناء الاستماع فقط
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch(e){}
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
       // ما نعرض رسالة مخصصة هنا عمداً — نافذة إذن المتصفح نفسها (اللي طلعت قبل هذا
       // الرفض) كافية توضح للمستخدم وش صار، وإضافة رسالة ثانية فوقها تصير إزعاج غير ضروري
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e2){}
       updateMicBtnVisual();
       // نسجّل بـGoogle Analytics حالة رفض إذن المايكروفون — يفيد لو لاحظنا نسبة عالية من
       // الرفض، يعني ناس يحاولون يستخدمون الميزة بس ما توصلهم أو يترددون بمنح الإذن
@@ -3542,6 +3545,7 @@ window.isArabicMode = false;
       window.gtag('event', 'mic_verify_start', { verify_mode: micVerifyMode });
     }
     audioCtxMic = new (window.AudioContext || window.webkitAudioContext)();
+    try { if (audioCtxMic.state !== 'running') audioCtxMic.resume(); } catch(e){} // الآيفون ينشئه متوقفاً بعد انتظار الإذن
     const source = audioCtxMic.createMediaStreamSource(micStream);
     analyserNode = audioCtxMic.createAnalyser();
     analyserNode.fftSize = 2048;
@@ -3561,6 +3565,7 @@ window.isArabicMode = false;
     rafId = null;
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (audioCtxMic) { try { audioCtxMic.close(); } catch(e){} audioCtxMic = null; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} // نرجع لنوع «تشغيل» فيُسمع الصوت مع زر الصامت
     waitingForSilenceAfterSuccess = false; // نلغي انتظار الصمت لو كان شغال، ما فيه داعي له بعد الإيقاف اليدوي
     quietStreakStart = 0;
     updateMicBtnVisual();
@@ -7698,11 +7703,14 @@ window.wxResume = wxResume;
       "الكرد":     ["الكرد","اللامي","الشاهناز الكردي","الحجاز كار كرد","الطرز نوين"],
       "الحجاز":    ["الحجاز","الشاهناز","حجاز الأويج","الزنجران","الحجازين"],
       "النهاوند":  ["النهاوند ذو الحساس","النهاوند الكردي","العشاق المصري","الطرز الجديد","الطرز الجديد شكل آخر","النهاوند المرصع","النهاوند الكبير","الفرح فزا","السلطاني يكاه"],
-      "السيكاه":   ["السيكاه","الهزام","العراق","البسته نكار","السيكاه مايا","السيكاه البلدي"],
+      "السيكاه":   ["السيكاه","الهزام","العراق","البسته نكار","السيكاه مايا"],
       "الصبا":     ["الصبا","صبا البوسليك","صبا الزمزمه"],
       "النوا أثر": ["النوا أثر","النكريز","البسنديده"],
-      "العجم":     ["العجم عشيران","الشوق أفزا","الجهاركاه","العجم المرصع"]
+      "العجم":     ["العجم عشيران","الشوق أفزا","الجهاركاه","العجم المرصع"],
+      "أخرى":      ["السيكاه البلدي"]
     };
+    // نقل مقام من فصيلة لأخرى (السيكاه البلدي صار تحت «أخرى»): نصحّح الفصيلة المحفوظة قديماً بالمفضلة وآخر اختيار
+    window.fixFasila = function(o){ if (o && o.maqam && maqamat[o.fasila] && !maqamat[o.fasila].includes(o.maqam)) { for (const f in maqamat) if (maqamat[f].includes(o.maqam)) { o.fasila = f; break; } } return o; };
     window.maqamat = maqamat; // نعرّضه عالمياً عشان نقدر نستخدمه لاحقاً بحساب أطول اسم مقام لضبط عرض أزرار الدليل/الأبعاد بدقة
 
     // نترجم تسميات أزرار اختيار الفصيلة بالواجهة (٩ فصائل) لو اللغة الإنجليزية مفعّلة
@@ -7858,7 +7866,7 @@ window.wxResume = wxResume;
       "النهاوند ذو الحساس":10,"النهاوند الكردي":10,"العشاق المصري":10,"الطرز الجديد":10,
       "الطرز الجديد شكل آخر":6,"النهاوند المرصع":10,"النهاوند الكبير":10,
       "الفرح فزا":0,"السلطاني يكاه":0,
-      "السيكاه":17,"الهزام":17,"السيكاه مايا":17,"السيكاه البلدي":0,
+      "السيكاه":17,"الهزام":17,"السيكاه مايا":17,"السيكاه البلدي":10,
       "البسته نكار":7,"العراق":7,
       "الصبا":14,"صبا البوسليك":14,"صبا الزمزمه":14,
       "النوا أثر":10,"النكريز":10,"البسنديده":10,
@@ -7868,7 +7876,7 @@ window.wxResume = wxResume;
     const fasilaFolder = {
       "الراست":"rastFasilah","البياتي":"biatiFasilah","الكرد":"kurdFasilah",
       "الحجاز":"hijazFasilah","النهاوند":"nahandFasilah","السيكاه":"sikahFasilah",
-      "الصبا":"sabaFasilah","النوا أثر":"nawaFasilah","العجم":"ajamFasilah"
+      "الصبا":"sabaFasilah","النوا أثر":"nawaFasilah","العجم":"ajamFasilah","أخرى":"sikahFasilah"
     };
 
     const maqamFolder = {
@@ -8163,7 +8171,7 @@ window.wxResume = wxResume;
 
     // تهيئة عند التحميل: نستعيد آخر اختيار محفوظ لهذي الجلسة، أو الافتراضي (الراست) لجلسة جديدة
     let savedArabicSelection = null;
-    try { savedArabicSelection = JSON.parse(localStorage.getItem('oudArabicSelection') || 'null'); } catch(e){}
+    try { savedArabicSelection = window.fixFasila(JSON.parse(localStorage.getItem('oudArabicSelection') || 'null')); } catch(e){}
     if (savedArabicSelection && maqamat[savedArabicSelection.fasila]) {
       updateMaqam(savedArabicSelection.fasila);
       if (maqamat[savedArabicSelection.fasila].includes(savedArabicSelection.maqam)) {
@@ -8192,7 +8200,7 @@ window.wxResume = wxResume;
 
     // ===== المفضلة (فصيلة+مقام+حرف) — زر ⭐ يفتح قائمة صغيرة: إضافة الحالي أو فتح القائمة =====
     function loadArFavorites() {
-      try { return JSON.parse(localStorage.getItem('oudArabicFavorites') || '[]'); } catch(e) { return []; }
+      try { return JSON.parse(localStorage.getItem('oudArabicFavorites') || '[]').map(window.fixFasila); } catch(e) { return []; }
     }
     function saveArFavorites(list) {
       try { localStorage.setItem('oudArabicFavorites', JSON.stringify(list)); return true; } catch(e) { console.error('saveArFavorites failed', e); return false; }
@@ -8200,7 +8208,7 @@ window.wxResume = wxResume;
     // ===== ثلاث قوائم مفضلة منفصلة: عربي (ar) / سلالم غربية (sc) / كوردات (ch)، لكل منها مفتاح تخزين خاص =====
     const FAV_KEYS = { ar: 'oudArabicFavorites', sc: 'oudWesternFavorites', ch: 'oudChordFavorites' };
     function loadFav(kind) {
-      try { const v = JSON.parse(localStorage.getItem(FAV_KEYS[kind]) || '[]'); return Array.isArray(v) ? v : []; } catch(e) { return []; }
+      try { const v = JSON.parse(localStorage.getItem(FAV_KEYS[kind]) || '[]'); return Array.isArray(v) ? (kind === 'ar' ? v.map(window.fixFasila) : v) : []; } catch(e) { return []; }
     }
     function saveFav(kind, list) {
       try { localStorage.setItem(FAV_KEYS[kind], JSON.stringify(list)); return true; } catch(e) { console.error('saveFav failed', e); return false; }
@@ -8279,6 +8287,7 @@ window.wxResume = wxResume;
       return fav.fasila + ' - ' + maqamName + ' - ' + harfName;
     }
     function goToFavorite(fav) {
+      window.fixFasila(fav);
       if (!maqamat[fav.fasila]) return;
       // نفس خطوة إيقاف التمرين الموجودة بمعالجات تغيير القائمة العادية (maqamSelect/harfSelect) —
       // كانت ناقصة هنا، فلو كان فيه تمرين شغّال وقت الانتقال من المفضلة يضل شغّال بالخلفية
@@ -13204,7 +13213,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     var rules = [
       '#dzRow .dzb{background:#264050;border-color:#3ab4e8;color:#e6eefa}', '#dzRow .dzb.dz-listen{background:#5a2a2a;border-color:#e74c3c}',
       '#dzSet{background:#121212;color:#e8e8e8}', '#dzSet .dzs-head{background:#1a1a1a;border-color:#2c2c2c}',
-      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '#micCustomNotice{background:#26221c;color:#f3ead9;border-color:#c9a14a}', '#micCustomNoticeText{color:#f3ead9}', '#micCustomNoticeClose{color:#e0c58a}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
+      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '.maqam-intervals-table{background:#2a323c;border:1.5px solid #4a5868;box-shadow:0 8px 30px rgba(0,0,0,.7)}', '.mit-header{border-bottom-color:#46525f}', '.mit-title{color:#eef1f4}', '.mit-close{color:#b9c3cd}', '.mit-cell.header{background:#34557a;color:#e6eef7;border-color:#4a6d94}', '.mit-cell.value{background:#c9cfd6;border-color:#aab3bd}', '#micCustomNotice{background:#26221c;color:#f3ead9;border-color:#c9a14a}', '#micCustomNoticeText{color:#f3ead9}', '#micCustomNoticeClose{color:#e0c58a}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
       '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#9aa6b2}', '#dzSet .dzs-seg button:not(.on){background:#2a3139;border-color:#6b7b8b}',
       '#dzSet .dzs-seg button{color:#b5bec8}', '#dzSet .dzs-seg button.on{background:#2b8fd6;color:#fff;box-shadow:none}',
       '#dzSet .dzs-sw{background:#3a424b}', '#dzSet .dzs-sw.on{background:#2b8fd6}', '#dzSet .dzs-done{color:#5fb0ec}',
