@@ -3023,6 +3023,13 @@ body div[style*="z-index: 10001"]{background:#264050 !important;color:#bdd7f0 !i
 .c-selection-summary .now-playing{color:#bdd7f0 !important}
 #c-circleSvg .circle-segment:not(.active){filter:brightness(.88)}
 #c-circleSvg text[fill="#5a4a35"]{fill:#bdd7f0}
+
+/* الآيفون يرسم النص الفاتح على الخلفية الداكنة أنحف من أندرويد، فنقوّي لون و سماكة أزرار التبويب و اختيار المقام */
+html body .site-tabs-toggle,html body .menu-toggle,html body .c-menu-toggle{color:#ffffff !important;font-weight:800 !important}
+html body .site-tab-btn{color:#e2e2e2}
+html body .site-tab-btn.active{color:#ffffff}
+html body .scale-btn,html body .c-chords-type-btn{color:#e6eefa !important;font-weight:700 !important}
+html body .scale-btn.active,html body .c-chords-type-btn.active{color:#ffffff !important;font-weight:800 !important}
 </style>
 <script>if(window.oudTheme)window.oudTheme.apply(window.oudTheme.get());</script>
 
@@ -13780,6 +13787,38 @@ body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:lef
  #sharedOudArea #exerciseNewBtn::after{content:'جديد +' !important;font-size:15px !important;font-weight:800 !important}
  body.dz-en #sharedOudArea #exerciseNewBtn::after{content:'New +' !important}
 }
+#sharedOudArea .audio-player,#sharedOudArea .audio-player *,#dzRow,#dzRow *{touch-action:manipulation}
+/* العمودي: تكبير خط زرّي التبويب و اختيار المقام و توضيحه */
+@media (max-width:600px) and (orientation:portrait){
+ .site-tabs-toggle,.menu-toggle,.c-menu-toggle{font-size:14px !important;font-weight:800 !important;max-width:none !important;width:auto !important;min-width:122px !important;height:38px !important;padding-left:12px !important;padding-right:12px !important}
+}
+/* الأفقي: قسم الدوزان بمقاس أطول قيمة فقط، و الباقي مسافات حوله، و نبعد زرّي السرعة عن خانتها */
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea .audio-player{grid-template-columns:repeat(4,56px) 2px 96px minmax(2px,1fr) minmax(0,268px) minmax(2px,1fr) 140px !important}
+ #sharedOudArea .tuning-row .custom-select-wrap{width:calc(100% - 100px) !important}
+ #sharedOudArea #shared-speedMinus,#sharedOudArea #shared-speedPlus{width:36px !important;min-width:36px !important}
+ #sharedOudArea .speed-bpm-value{width:48px !important}
+ #sharedOudArea #shared-speedMinus{transform:translateX(-52px)}
+ #sharedOudArea #shared-speedPlus{transform:translateX(52px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea .audio-time{justify-self:center !important}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:860px){
+ #sharedOudArea .audio-player{grid-template-columns:repeat(4,44px) 2px 92px minmax(2px,1fr) minmax(0,216px) minmax(2px,1fr) 124px !important}
+ #sharedOudArea .tuning-row .custom-select-wrap{width:calc(100% - 72px) !important}
+ #sharedOudArea #shared-speedMinus,#sharedOudArea #shared-speedPlus{width:32px !important;min-width:32px !important}
+ #sharedOudArea .speed-bpm-value{width:40px !important}
+ #sharedOudArea #shared-speedMinus{transform:translateX(-46px)}
+ #sharedOudArea #shared-speedPlus{transform:translateX(46px)}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:700px){
+ #sharedOudArea .audio-player{grid-template-columns:repeat(4,44px) 2px 92px minmax(2px,1fr) minmax(0,216px) minmax(2px,1fr) 108px !important}
+ #sharedOudArea #shared-speedMinus,#sharedOudArea #shared-speedPlus{width:29px !important;min-width:29px !important}
+ #sharedOudArea .speed-bpm-value{width:38px !important}
+ #sharedOudArea #shared-speedMinus{transform:translateX(-40px)}
+ #sharedOudArea #shared-speedPlus{transform:translateX(40px)}
+}
 </style>
 <script>
 /* الدوزان: نكبّر نص القيمة لأقصى حد يتسع للخانة، و نصغّره تلقائياً للقيم الطويلة حتى لا تُقص */
@@ -13792,15 +13831,17 @@ body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:lef
     var land=window.matchMedia('(orientation:landscape) and (max-height:500px), (orientation:portrait) and (max-width:600px)').matches;
     if(land && s.clientWidth>0){
       var fs=parseFloat(getComputedStyle(s).fontSize)||16, min=12;
-      while(s.scrollWidth>s.clientWidth && fs>min){ fs-=0.5; s.style.setProperty('font-size',fs+'px','important'); }
+      var over=function(){ var cs=getComputedStyle(s), av=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), r=document.createRange(); r.selectNodeContents(s); return s.scrollWidth>s.clientWidth || r.getBoundingClientRect().width>av-1; };
+      while(over() && fs>min){ fs-=0.5; s.style.setProperty('font-size',fs+'px','important'); }
       // أطول القيم في أصغر الشاشات: نسمح بسطرين بدل قص النص
-      if(s.scrollWidth>s.clientWidth){ s.dataset.dzWrap='1'; s.style.setProperty('white-space','normal','important'); s.style.setProperty('line-height','1.15','important'); s.style.setProperty('font-size','12.5px','important'); }
+      if(over()){ s.dataset.dzWrap='1'; s.style.setProperty('white-space','normal','important'); s.style.setProperty('line-height','1.15','important'); s.style.setProperty('font-size','12.5px','important'); }
     }
     busy=false;
   }
   function start(){
     var s=el(); if(!s){ setTimeout(start,500); return; }
     new MutationObserver(function(){ requestAnimationFrame(fit); setTimeout(fit,120); setTimeout(fit,400); }).observe(s,{childList:true,characterData:true,subtree:true});
+    if(window.ResizeObserver){ var lw=0; new ResizeObserver(function(){ var w=s.clientWidth; if(w!==lw){ lw=w; requestAnimationFrame(fit); } }).observe(s); }
     window.addEventListener('resize',function(){ setTimeout(fit,150); });
     window.addEventListener('orientationchange',function(){ setTimeout(fit,300); });
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ fit(); setTimeout(fit,300); });
@@ -13836,6 +13877,16 @@ body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:lef
     l.classList.add('dz-tune-list'); l.style.zIndex='100001'; document.body.appendChild(l);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
+/* الآيفون: الضغط السريع المتكرر على أزرار المشغل (مثل + السرعة) كان يكبّر الصفحة بالنقر المزدوج فتتداخل العناصر — نمنع ذلك */
+(function(){
+  if(!/iPhone|iPod/.test(navigator.userAgent||'')) return;
+  var last=0;
+  document.addEventListener('touchend',function(e){
+    var t=e.target; if(!t||!t.closest||!t.closest('#sharedOudArea .audio-player, #dzRow')) return;
+    var now=Date.now(); if(now-last<400){ e.preventDefault(); var c=t.closest('button,label,[role=button]'); if(c) c.click(); } last=now;
+  },{passive:false});
 })();
 </script>
 </body>
