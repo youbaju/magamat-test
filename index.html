@@ -2310,7 +2310,7 @@ window.wireCustomSelect = wireCustomSelect;
         K.prototype.start = function(){ lastSnd = Date.now(); return st.apply(this, arguments); };
       });
       var away = false;
-      var freshen = function(){ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      var freshen = function(e){ var tg = e && e.target; if (tg && tg.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return; /* الكتابة في خانة (مثل السرعة) لا تعيد إنشاء محرك الصوت */ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
       /* بعد قفل الشاشة أو الخروج من المتصفح ثم الرجوع: قد يتوقف الصوت نهائياً، فننشئ محركاً جديداً عند أول لمسة بعد الرجوع */
       document.addEventListener('visibilitychange', function(){ if (document.hidden) away = true; });
       window.addEventListener('pagehide', function(){ away = true; });
@@ -3590,9 +3590,21 @@ window.isArabicMode = false;
     resetAllNotesVisual();
     // الآيفون: نوع جلسة الصوت «تشغيل» (لتجاوز زر الصامت) يمنع استقبال المايكروفون، فنحوّلها إلى «تشغيل و تسجيل» أثناء الاستماع فقط
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch(e){}
+    const _micAskAt = Date.now();
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
+      // رُفض الإذن سابقاً: الجهاز لا يعرض نافذة السؤال مرة ثانية، فنخبر المستخدم كيف يفعّله (وإلا يبدو الزر معطّلاً)
+      try {
+        if (Date.now() - _micAskAt < 900 || (e && e.name === 'NotAllowedError' && Date.now() - _micAskAt < 1500)) {
+          const _en = document.body.classList.contains('dz-en');
+          const _ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+          const _msg = _ios
+            ? (_en ? 'Microphone access is off. To turn it on: Settings → عود و مقامات (or Safari) → Microphone.' : 'إذن الميكروفون غير مفعّل. لتفعيله: الإعدادات ← عود و مقامات (أو سفاري) ← الميكروفون.')
+            : (_en ? 'Microphone access is off. Allow it from the app or browser settings, then try again.' : 'إذن الميكروفون غير مفعّل. اسمح به من إعدادات التطبيق أو المتصفح، ثم أعد المحاولة.');
+          if (typeof showMicCustomNotice === 'function') showMicCustomNotice(_msg);
+        }
+      } catch(e3){}
       // ما نعرض رسالة مخصصة هنا عمداً — نافذة إذن المتصفح نفسها (اللي طلعت قبل هذا
       // الرفض) كافية توضح للمستخدم وش صار، وإضافة رسالة ثانية فوقها تصير إزعاج غير ضروري
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e2){}
@@ -7154,7 +7166,7 @@ function nextStep(){
     const freq = OUD.frequencyAt(pos.string, pos.fret, state.tuningOffset);
     // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
     const mainCtxNow = getScheduleAudioContext().currentTime;
-    if (mainNextNoteAudioTime < mainCtxNow + 0.03) mainNextNoteAudioTime = mainCtxNow + 0.03;
+    if (mainNextNoteAudioTime < mainCtxNow + 0.03 || mainNextNoteAudioTime > mainCtxNow + 4) mainNextNoteAudioTime = mainCtxNow + 0.03; // > +4: تغيّر محرك الصوت أثناء التشغيل (ساعة جديدة) فنعيد المرساة
     playOudNote(freq, getStepDuration()/1000 * 0.9, mainNextNoteAudioTime);
     mainNextNoteAudioTime += getStepDuration() / 1000;
     if(typeof window.vibrateString === 'function') window.vibrateString(pos.string);
@@ -7341,7 +7353,7 @@ function wxNextStep() {
         : pos.freq;
       // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
       const wxCtxNow = getScheduleAudioContext().currentTime;
-      if (wxNextNoteAudioTime < wxCtxNow + 0.03) wxNextNoteAudioTime = wxCtxNow + 0.03;
+      if (wxNextNoteAudioTime < wxCtxNow + 0.03 || wxNextNoteAudioTime > wxCtxNow + 4) wxNextNoteAudioTime = wxCtxNow + 0.03;
       playOudNote(freshFreq, (durMs / 1000) * 0.9, wxNextNoteAudioTime);
       if (typeof window.vibrateString === 'function') window.vibrateString(pos.string);
     }
@@ -9803,7 +9815,7 @@ window.wxResume = wxResume;
       // وقت النغمة التالية تراكمياً فوقه — هذا يضمن الفاصل الزمني الحقيقي بين النغمات
       // يضل ثابت دايماً بغض النظر عن أي تذبذب بتوقيت تنفيذ الـJS نفسه
       const arCtxNow = getAudioContext().currentTime;
-      if (arNextNoteAudioTime < arCtxNow + SCHEDULE_MIN_LOOKAHEAD) arNextNoteAudioTime = arCtxNow + SCHEDULE_MIN_LOOKAHEAD;
+      if (arNextNoteAudioTime < arCtxNow + SCHEDULE_MIN_LOOKAHEAD || arNextNoteAudioTime > arCtxNow + 4) arNextNoteAudioTime = arCtxNow + SCHEDULE_MIN_LOOKAHEAD; // > +4: محرك صوت جديد أثناء التشغيل
       playArNote(quarters, undefined, false, arNextNoteAudioTime);
       arNextNoteAudioTime += window.AR_STEP_MS / 1000;
       // اهتزاز الوتر المقابل للنغمة
@@ -10408,7 +10420,7 @@ window.wxResume = wxResume;
 
         // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
         const exCtxNow = getAudioContext().currentTime;
-        if (exNextNoteAudioTime < exCtxNow + SCHEDULE_MIN_LOOKAHEAD) exNextNoteAudioTime = exCtxNow + SCHEDULE_MIN_LOOKAHEAD;
+        if (exNextNoteAudioTime < exCtxNow + SCHEDULE_MIN_LOOKAHEAD || exNextNoteAudioTime > exCtxNow + 4) exNextNoteAudioTime = exCtxNow + SCHEDULE_MIN_LOOKAHEAD;
         playArNote(q, durMs / 1000, false, exNextNoteAudioTime);
         const { s: strIdx } = getStringFret(q);
         if (typeof window.vibrateString === 'function') window.vibrateString(strIdx);
@@ -13981,6 +13993,8 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
 }
 </style>
 <style id="dz-colors">
+/* اللوحة الجانبية المغلقة: ظلّها كان يظهر خطاً رمادياً على حافة الشاشة */
+html body .panel:not(.open){box-shadow:none !important}
 /* تنسيق الألوان: كل ما يُضغط له إطار أزرق واضح وخلفية ملونة، وكل خانة إدخال بيضاء بإطار أزرق */
 html body #sharedOudArea .audio-player{border:2px solid #3ab4e8 !important}
 html body #sharedOudArea .tune-step-btn,html body #sharedOudArea .speed-step-btn{background:#a3d0ec !important;border:2px solid #3ab4e8 !important;color:#0a2f52 !important;font-weight:800 !important}
