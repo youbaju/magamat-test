@@ -2780,6 +2780,18 @@ try{if(sessionStorage.getItem('dzReopenSettings')==='1'){var _sn=JSON.parse(sess
 #mqSearch .mq-empty{text-align:center;color:#778;font-size:1.15rem;padding:60px 10px}
 </style>
 <style id="dark-mode-css" media="(prefers-color-scheme: dark)">
+html body #sharedOudArea .tune-step-btn,html body #sharedOudArea .speed-step-btn{background:#264050 !important;border:1.5px solid #3ab4e8 !important;color:#e6eefa !important}
+html body #sharedOudArea .tune-step-btn:active,html body #sharedOudArea .speed-step-btn:active{background:#2f5068 !important}
+html body #sharedOudArea .tuning-row .custom-select-wrap .tuning-select,html body #sharedOudArea .speed-bpm-value{background-color:#1b2d3b !important;border:1.5px solid #3ab4e8 !important;color:#f2f6fa !important}
+
+@media (max-width:600px) and (orientation:portrait){
+ html body #sharedOudArea .audio-controls::before{background:#1d2a35 !important;border-color:#3d6683 !important}
+}
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ html body #sharedOudArea .audio-controls::before{background:#1d2a35 !important;border-color:#3d6683 !important}
+ html body #sharedOudArea .tuning-row label{color:#e6eefa !important}
+}
+
 .mq-srch-btn{background:#14212c;border-color:#3ab4e8}
 #mqSearch{background:#141414;color:#e8e2dc}
 #mqSearch .mq-bar{background:#264050;color:#bdd7f0}
@@ -3010,6 +3022,13 @@ body div[style*="z-index: 10001"]{background:#264050 !important;color:#bdd7f0 !i
 .c-selection-summary .now-playing{color:#bdd7f0 !important}
 #c-circleSvg .circle-segment:not(.active){filter:brightness(.88)}
 #c-circleSvg text[fill="#5a4a35"]{fill:#bdd7f0}
+
+/* الآيفون يرسم النص الفاتح على الخلفية الداكنة أنحف من أندرويد، فنقوّي لون و سماكة أزرار التبويب و اختيار المقام */
+html body .site-tabs-toggle,html body .menu-toggle,html body .c-menu-toggle{color:#ffffff !important;font-weight:800 !important}
+html body .site-tab-btn{color:#e2e2e2}
+html body .site-tab-btn.active{color:#ffffff}
+html body .scale-btn,html body .c-chords-type-btn{color:#e6eefa !important;font-weight:700 !important}
+html body .scale-btn.active,html body .c-chords-type-btn.active{color:#ffffff !important;font-weight:800 !important}
 </style>
 <script>if(window.oudTheme)window.oudTheme.apply(window.oudTheme.get());</script>
 
@@ -12724,7 +12743,8 @@ function filterRoots() {
     [nb, mb].forEach(e => {
       if (!e) return; const r = e.getBoundingClientRect(); if (!(r.width > 0)) return;
       let dx = 0; // الأورغ: زر النغمة بنفس مكانه بالعود (بجانب المايك)، وزرّا اليد والأوتار معطّلان بمكانهما
-      e.style.translate = dx + 'px ' + (yC - (r.top + r.height / 2)) + 'px';
+      const lift = (e === mb && window.matchMedia && window.matchMedia('(max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait), (orientation:landscape) and (max-height:500px)').matches) ? 5 : 0;   // التصميم الجديد: الميكروفون أعلى قليلاً حتى لا يقترب من أرقام الزند
+      e.style.translate = dx + 'px ' + (yC - lift - (r.top + r.height / 2)) + 'px';
     });
     {
       // أزرار العود: تكبير مستطيلاتها ونصوصها حول مراكزها، ثم تتابعها للداخل بعد المفضلة بنفس الفراغ
@@ -13512,8 +13532,321 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   schedule();
 })();
 </script>
-<style>#sharedOudArea .audio-player,#sharedOudArea .audio-player *,#dzRow,#dzRow *{touch-action:manipulation}</style>
+<style id="dz-big-controls">
+/* الجوال: تكبير المشغل و الأزرار العلوية لتكون واضحة و مريحة للّمس (العمودي و الأفقي) */
+@media (max-width:600px) and (orientation:portrait){
+ #sharedOudArea .audio-player{padding:12px 14px !important;gap:12px !important;width:94vw !important;max-width:94vw !important;box-sizing:border-box}
+ #sharedOudArea .audio-controls{display:grid !important;grid-template-columns:repeat(4,1fr) !important;gap:10px !important;justify-items:center;align-items:center}
+ #sharedOudArea .ctrl-btn,#sharedOudArea .repeat-btn{width:64px !important;height:64px !important;min-width:64px !important;min-height:64px !important;font-size:1.7rem !important}
+ #sharedOudArea .repeat-btn svg{width:62% !important;height:62% !important}
+ #sharedOudArea .audio-controls .dz-exdiv{display:none !important}
+ #sharedOudArea .audio-progress,#sharedOudArea .audio-time{display:none !important}
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{grid-column:span 2 !important;width:100% !important;height:44px !important;min-height:44px !important;font-size:15px !important;justify-content:center !important;box-sizing:border-box;margin:0 !important}
+ #sharedOudArea #exerciseModeToggleWrap .dz-extxt{font-size:15px !important}
+ #sharedOudArea .tuning-row{display:grid !important;grid-template-columns:72px 44px 1fr 44px !important;gap:10px !important;align-items:center !important;width:100% !important}
+ #sharedOudArea .tuning-row > select.tuning-select{position:absolute !important;opacity:0 !important;pointer-events:none !important;width:1px !important;height:1px !important}
+ #sharedOudArea .tuning-row .dz-div{display:none !important}
+ #sharedOudArea .speed-slider-inline{display:contents !important}
+ #sharedOudArea .tuning-row label{font-size:16px !important;margin:0 !important;text-align:start}
+ #sharedOudArea .tune-step-btn,#sharedOudArea .speed-step-btn{width:44px !important;height:44px !important;min-width:44px !important;font-size:20px !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap{width:100% !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:16px !important;height:44px !important;line-height:42px !important;box-sizing:border-box;width:100% !important}
+ #sharedOudArea .speed-bpm-value{width:100% !important;height:44px !important;font-size:17px !important;box-sizing:border-box;margin:0 !important}
+}
+@media (max-width:600px) and (orientation:portrait){
+ #sharedOudArea .tuning-row .custom-select-wrap,#sharedOudArea .tuning-row .custom-select-wrap > .tuning-select{max-width:none !important;width:100% !important}
+ #cSelectionSummary .now-playing{display:none !important}
+}
+
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){
+ #sharedOudArea .audio-player{padding:8px 12px !important;gap:8px !important}
+ #sharedOudArea .audio-controls{gap:8px !important}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{width:54px !important;height:54px !important;min-width:54px !important;min-height:54px !important;font-size:1.45rem !important}
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{height:38px !important;min-height:38px !important}
+ #sharedOudArea .tuning-row{gap:8px !important;grid-template-columns:66px 40px 1fr 40px !important}
+ #sharedOudArea .tune-step-btn,#sharedOudArea .speed-step-btn{width:40px !important;height:38px !important;min-width:40px !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select,#sharedOudArea .speed-bpm-value{height:38px !important;line-height:36px !important}
+}
+@media (max-width:600px) and (orientation:portrait){
+ #maqamGuideBtn,#maqamIntervalsBtn,#westernGuideBtn{font-size:16px !important;height:40px !important;padding:0 20px !important;width:auto !important;max-width:90vw !important;min-width:0 !important;line-height:36px !important;white-space:nowrap}
+ #maqamIntervalsBtn{top:124px !important}
+ #cSelectionSummary.c-selection-summary{top:126px !important;bottom:auto !important;height:auto !important}
+ #cSelectionSummary .scale-buttons{gap:6px !important}
+ #cSelectionSummary .scale-btn{font-size:15px !important;padding:3px 14px !important;line-height:1.6 !important}
+ #arHarfLabel{font-size:15px !important;padding:4px 16px !important;transform:translate(-50%,-50%) translateY(-9px) !important}
+}
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){
+ #cSelectionSummary.c-selection-summary{top:120px !important}
+ #cSelectionSummary .scale-btn{font-size:13.5px !important;padding:2px 12px !important}
+ #cSelectionSummary .scale-buttons{gap:5px !important}
+}
+@media (max-width:600px) and (orientation:portrait){
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:16px !important;font-weight:600 !important;line-height:40px !important;text-align:center !important}
+}
+@media (max-width:600px) and (orientation:portrait){
+ #sharedOudArea .audio-controls::before{content:'';grid-column:1 / -1;grid-row:1;align-self:stretch;justify-self:stretch;margin:-6px -4px;background:#cfe6f8;border:1.5px solid #86bfe6;border-radius:18px}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{grid-row:1;position:relative;z-index:1}
+ #sharedOudArea #shared-rewindBtn{grid-column:1}#sharedOudArea #shared-playBtn{grid-column:2}#sharedOudArea #shared-stopBtn{grid-column:3}#sharedOudArea #shared-repeatBtn{grid-column:4}
+ #sharedOudArea .audio-controls{row-gap:16px !important;padding-top:6px}
+}
+body.dz-en .custom-select-list.dz-tune-list{direction:ltr !important;text-align:left !important}
+body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:left !important}
+#sharedOudArea .audio-player,#sharedOudArea .audio-player *,#dzRow,#dzRow *{touch-action:manipulation}
+/* قائمة خيارات الدوزان: خط أوضح و أكبر */
+.custom-select-list.dz-tune-list .custom-select-option{font-weight:600 !important}
+/* العمودي: تكبير خط زرّي التبويب و اختيار المقام و توضيحه */
+@media (max-width:600px) and (orientation:portrait){
+ .site-tabs-toggle,.menu-toggle,.c-menu-toggle{font-size:14px !important;font-weight:800 !important;max-width:none !important;width:auto !important;min-width:122px !important;height:38px !important;padding-left:12px !important;padding-right:12px !important}
+}
+
+/* ===== التصميم الجديد (الجوال العمودي و الآيباد): المشغل تحت الزند مباشرة، و الأزرار الخمسة في الأسفل أيقونات صغيرة (زر الآلة بنصه) ===== */
+@media (max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ #sharedOudArea .shared-oud-wrapper{align-items:flex-end !important}
+ #sharedOudArea .audio-player{margin-top:0 !important}
+ #sharedOudArea > #dzRow{position:static !important;display:flex !important;flex-direction:row !important;justify-content:center !important;align-items:center !important;gap:10px !important;width:auto !important;height:auto !important;left:auto !important;top:auto !important;margin:10px auto 8px !important;flex:none !important}
+ #sharedOudArea > #dzRow .dzb{flex:none !important;width:52px !important;height:46px !important;padding:0 !important;flex-direction:row !important;border-radius:12px !important}
+ #sharedOudArea > #dzRow .dzb .dzl{display:none !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst{width:auto !important;min-width:96px !important;padding:0 14px !important;gap:6px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzl{display:block !important;font-size:15px !important;font-weight:800 !important}
+ #sharedOudArea > #dzRow .dzb .dzi{height:26px !important;min-width:26px !important}
+ #sharedOudArea > #dzRow .dzb .dzi span{font-size:24px !important}
+ #sharedOudArea > #dzRow .dzb .dzi span[style*="width"]{width:26px !important;height:26px !important}
+}
+@media (max-width:380px) and (orientation:portrait){
+ #sharedOudArea > #dzRow{gap:7px !important}
+ #sharedOudArea > #dzRow .dzb{width:46px !important;height:44px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst{min-width:0 !important;padding:0 10px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzl{font-size:14px !important}
+}
+/* الآيباد العمودي: أزرار الدليل و الأنواع في الأعلى تحت زر الدليل (بعيداً عن المشغل) و أوضح */
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ #maqamGuideBtn,#maqamIntervalsBtn,#westernGuideBtn{font-size:19px !important;height:48px !important;padding:0 26px !important;width:auto !important;max-width:90vw !important;min-width:0 !important;line-height:44px !important;white-space:nowrap}
+ #maqamIntervalsBtn{top:134px !important}
+ #cSelectionSummary.c-selection-summary{top:140px !important;bottom:auto !important;height:auto !important}
+ #cSelectionSummary .now-playing{display:none !important}
+ #cSelectionSummary .scale-buttons{gap:8px !important}
+ #cSelectionSummary .scale-btn{font-size:18px !important;padding:5px 20px !important;line-height:1.6 !important}
+ .site-tabs-toggle,.menu-toggle,.c-menu-toggle{font-size:17px !important;font-weight:800 !important;max-width:none !important;width:auto !important;min-width:150px !important;height:44px !important;padding-left:16px !important;padding-right:16px !important}
+ #arHarfLabel{font-size:17px !important;padding:5px 18px !important}
+}
+
+/* ===== الجوال الأفقي: نفس الفكرة — المشغل تحت الزند (بدون شريط)، و الأزرار الخمسة أيقونات صغيرة في الأسفل ===== */
+@media (orientation:landscape) and (max-height:500px){
+ #sharedOudArea .shared-oud-wrapper{align-items:flex-end !important;margin-bottom:-34px !important}
+ #sharedOudArea #exerciseNewBtn{order:20;margin-left:auto !important}
+ #sharedOudArea .shared-oud-wrapper{padding-right:122px !important;box-sizing:border-box !important}
+ #sharedOudArea > #dzRow{width:104px !important}
+ html body #sharedOudArea .audio-controls #exerciseModeToggleWrap{order:21;margin-left:0 !important;margin-right:0 !important}
+ #sharedOudArea .audio-player{position:relative;z-index:3;display:grid !important;grid-template-columns:1fr !important;gap:7px !important;padding:7px 12px !important;width:min(96vw,900px) !important;max-width:min(96vw,900px) !important;box-sizing:border-box;margin:0 auto !important;height:auto !important}
+ #sharedOudArea .audio-controls{display:flex !important;align-items:center !important;gap:10px !important;flex-wrap:nowrap !important;width:100% !important}
+ #sharedOudArea .audio-progress,#sharedOudArea .audio-time{display:none !important}
+ #sharedOudArea .speed-range{display:block !important;width:100% !important;min-width:0 !important;margin:0 4px !important}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{width:46px !important;height:46px !important;min-width:46px !important;min-height:46px !important;font-size:1.25rem !important;flex:none !important}
+ #sharedOudArea .repeat-btn svg{width:60% !important;height:60% !important}
+ #sharedOudArea #exerciseModeToggleWrap{margin-inline-start:auto !important}
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{height:40px !important;min-height:40px !important;font-size:15px !important;padding:0 16px !important;box-sizing:border-box;flex:none !important}
+ #sharedOudArea #exerciseModeToggleWrap .dz-extxt{font-size:15px !important}
+ #sharedOudArea .audio-controls .dz-exdiv{display:none !important}
+ #sharedOudArea .tuning-row{display:grid !important;grid-template-columns:auto 42px 150px 42px 2px auto 42px 58px 42px minmax(60px,1fr) !important;gap:8px !important;align-items:center !important;width:100% !important;flex-wrap:nowrap !important}
+ #sharedOudArea .tuning-row > select.tuning-select{position:absolute !important;opacity:0 !important;pointer-events:none !important;width:1px !important;height:1px !important}
+ #sharedOudArea .speed-slider-inline{display:contents !important}
+ #sharedOudArea .tuning-row label{font-size:16px !important;font-weight:800 !important;margin:0 !important;white-space:nowrap}
+ #sharedOudArea .tuning-row .dz-div{display:block !important;width:2px !important;height:30px !important;margin:0 4px !important}
+ #sharedOudArea .tune-step-btn,#sharedOudArea .speed-step-btn{width:42px !important;height:40px !important;min-width:42px !important;font-size:20px !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap,#sharedOudArea .tuning-row .custom-select-wrap > .tuning-select{width:100% !important;max-width:none !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:16px !important;font-weight:600 !important;height:40px !important;line-height:38px !important;box-sizing:border-box;text-align:center !important}
+ #sharedOudArea .speed-bpm-value{width:100% !important;height:40px !important;font-size:17px !important;box-sizing:border-box;margin:0 !important}
+ #sharedOudArea > #dzRow{position:absolute !important;display:flex !important;flex-direction:column !important;justify-content:center !important;align-items:stretch !important;gap:4px !important;width:auto !important;height:auto !important;left:auto !important;right:12px !important;top:auto !important;margin:0 !important;flex:none !important}
+ #sharedOudArea > #dzRow .dzb{flex:none !important;width:auto !important;min-width:48px !important;height:var(--dzh,36px) !important;padding:0 !important;flex-direction:row !important;border-radius:10px !important}
+ #sharedOudArea > #dzRow .dzb .dzl{display:none !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst{width:auto !important;min-width:90px !important;padding:0 12px !important;gap:6px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzl{display:block !important;font-size:14px !important;font-weight:800 !important}
+ #sharedOudArea > #dzRow .dzb .dzi{height:22px !important;min-width:22px !important}
+ #sharedOudArea > #dzRow .dzb .dzi span{font-size:20px !important}
+ #sharedOudArea > #dzRow .dzb .dzi span[style*="width"]{width:22px !important;height:22px !important}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:740px){
+ #sharedOudArea > #dzRow{gap:4px !important;width:104px !important;right:8px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst{padding:0 6px !important;gap:4px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzl{font-size:12.5px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzi{height:18px !important;min-width:18px !important}
+ #sharedOudArea .shared-oud-wrapper{padding-right:118px !important}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{width:42px !important;height:42px !important;min-width:42px !important;min-height:42px !important}
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{height:36px !important;min-height:36px !important;font-size:14px !important;padding:0 12px !important}
+ #sharedOudArea #exerciseModeToggleWrap .dz-extxt{font-size:14px !important}
+ #sharedOudArea .tuning-row{grid-template-columns:auto 38px 128px 38px 2px auto 38px 50px 38px minmax(50px,1fr) !important;gap:6px !important}
+ #sharedOudArea .tune-step-btn,#sharedOudArea .speed-step-btn{width:38px !important;min-width:38px !important;height:36px !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select,#sharedOudArea .speed-bpm-value{height:36px !important;line-height:34px !important}
+ #sharedOudArea .tuning-row label{font-size:15px !important}
+}
+/* شريط السرعة مهم: يبقى تحت سطر السرعة في العمودي و الآيباد */
+@media (max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ #sharedOudArea .speed-range{display:block !important;grid-column:2 / -1 !important;width:100% !important;margin:0 !important;height:28px !important;min-height:28px !important;overflow:visible !important}
+}
+@media (max-width:600px) and (orientation:portrait) and (max-height:700px){
+ #sharedOudArea .speed-range{height:22px !important;min-height:22px !important}
+ #sharedOudArea .audio-player{padding:6px 12px !important;gap:6px !important}
+ #sharedOudArea .audio-controls{row-gap:12px !important}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{width:50px !important;height:50px !important;min-width:50px !important;min-height:50px !important}
+ #sharedOudArea > #dzRow{margin:6px auto 4px !important}
+}
+/* الآيباد: خانة رقم السرعة صغيرة، و شريط السرعة بجانبها في نفس السطر بطول كبير */
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ html body #sharedOudArea .tuning-row{grid-template-columns:96px 56px 96px 56px 1fr 56px !important}
+ html body #sharedOudArea .tuning-row > label:nth-of-type(1){grid-row:1;grid-column:1}
+ html body #sharedOudArea #dzTuneMinus{grid-row:1;grid-column:2}
+ html body #sharedOudArea .tuning-row > .custom-select-wrap{grid-row:1;grid-column:3 / span 3}
+ html body #sharedOudArea #dzTunePlus{grid-row:1;grid-column:6}
+ html body #sharedOudArea .tuning-row > label:nth-of-type(2){grid-row:2;grid-column:1}
+ html body #sharedOudArea #shared-speedMinus{grid-row:2;grid-column:2}
+ html body #sharedOudArea #shared-speedBpmValue{grid-row:2;grid-column:3}
+ html body #sharedOudArea #shared-speedPlus{grid-row:2;grid-column:4}
+ html body #sharedOudArea #shared-speedRange{grid-row:2;grid-column:5 / span 2 !important;margin:0 6px !important}
+}
+/* الميكروفون يرجع لمكانه القديم فوق بداية الزند (يُستعمل كثيراً)، و يُحذف من صف الأيقونات */
+@media (max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait), (orientation:landscape) and (max-height:500px){
+ html body #micVerifyHtmlBtn{opacity:1 !important;pointer-events:auto !important;left:auto !important;right:2px !important;transform:translate(0,-50%) !important}
+ html body #sharedOudArea > #dzRow .dzb:nth-child(2){display:none !important}
+}
+/* الآيباد: مشغل أكبر و أوضح */
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ #sharedOudArea .audio-player{padding:16px 20px !important;gap:16px !important;width:min(92vw,760px) !important;max-width:min(92vw,760px) !important;box-sizing:border-box;flex-direction:column !important;align-items:stretch !important;height:auto !important;max-height:none !important}
+ #sharedOudArea .audio-controls{display:grid !important;grid-template-columns:repeat(4,1fr) !important;gap:14px !important;row-gap:20px !important;justify-items:center;align-items:center;padding-top:8px;width:100% !important}
+ #sharedOudArea .audio-controls::before{content:'';grid-column:1 / -1;grid-row:1;align-self:stretch;justify-self:stretch;margin:-8px -6px;background:#cfe6f8;border:1.5px solid #86bfe6;border-radius:22px}
+ #sharedOudArea .audio-controls .ctrl-btn,#sharedOudArea .audio-controls .repeat-btn{grid-row:1;position:relative;z-index:1;width:76px !important;height:76px !important;min-width:76px !important;min-height:76px !important;font-size:2rem !important}
+ #sharedOudArea #shared-rewindBtn{grid-column:1}#sharedOudArea #shared-playBtn{grid-column:2}#sharedOudArea #shared-stopBtn{grid-column:3}#sharedOudArea #shared-repeatBtn{grid-column:4}
+ #sharedOudArea .repeat-btn svg{width:62% !important;height:62% !important}
+ #sharedOudArea .audio-controls .dz-exdiv,#sharedOudArea .audio-progress,#sharedOudArea .audio-time{display:none !important}
+ #sharedOudArea #exerciseNewBtn,#sharedOudArea #exerciseModeToggleWrap{grid-column:span 2 !important;width:100% !important;height:54px !important;min-height:54px !important;font-size:18px !important;justify-content:center !important;box-sizing:border-box;margin:0 !important}
+ #sharedOudArea #exerciseModeToggleWrap .dz-extxt{font-size:18px !important}
+ #sharedOudArea .tuning-row{display:grid !important;grid-template-columns:96px 56px 1fr 56px !important;gap:14px !important;align-items:center !important;width:100% !important}
+ #sharedOudArea .tuning-row > select.tuning-select{position:absolute !important;opacity:0 !important;pointer-events:none !important;width:1px !important;height:1px !important}
+ #sharedOudArea .tuning-row .dz-div{display:none !important}
+ #sharedOudArea .speed-slider-inline{display:contents !important}
+ #sharedOudArea .tuning-row label{font-size:19px !important;margin:0 !important;text-align:start}
+ #sharedOudArea .tune-step-btn,#sharedOudArea .speed-step-btn{width:56px !important;height:54px !important;min-width:56px !important;font-size:24px !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap,#sharedOudArea .tuning-row .custom-select-wrap > .tuning-select{width:100% !important;max-width:none !important;margin:0 !important}
+ #sharedOudArea .tuning-row .custom-select-wrap .tuning-select{font-size:19px !important;font-weight:600 !important;height:54px !important;line-height:52px !important;box-sizing:border-box;text-align:center !important}
+ #sharedOudArea .speed-bpm-value{width:100% !important;height:54px !important;font-size:20px !important;box-sizing:border-box;margin:0 !important}
+ #sharedOudArea > #dzRow{gap:14px !important}
+ #sharedOudArea > #dzRow .dzb{width:62px !important;height:54px !important}
+ #sharedOudArea > #dzRow .dzb .dzi{height:30px !important;min-width:30px !important}
+ #sharedOudArea > #dzRow .dzb .dzi span{font-size:28px !important}
+ #sharedOudArea > #dzRow .dzb.dz-inst .dzl{font-size:17px !important}
+}
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){
+ #sharedOudArea .tuning-row label{font-weight:800 !important;color:#0a2f52 !important}
+}
+</style>
 <script>
+
+/* التصميم الجديد: ننقل صف الأزرار الخمسة إلى أسفل المشغل في الجوال العمودي و الآيباد */
+(function(){
+  var MQ=window.matchMedia('(max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait), (orientation:landscape) and (max-height:500px)');
+  function place(){
+    var row=document.getElementById('dzRow'), area=document.getElementById('sharedOudArea'), wrap=document.querySelector('#sharedOudArea .shared-oud-wrapper');
+    if(!row||!area||!wrap){ setTimeout(place,400); return; }
+    var btns=row.querySelectorAll('.dzb'); if(btns[2]) btns[2].classList.add('dz-inst');
+    if(MQ.matches){ if(row.parentNode!==area) area.appendChild(row); }
+    else if(row.parentNode!==wrap){ wrap.appendChild(row); }
+    col(); setTimeout(col,500); setTimeout(col,1500);
+    window.dispatchEvent(new Event('resize'));
+  }
+  var LQ=window.matchMedia('(orientation:landscape) and (max-height:500px)');
+  /* الأفقي: عمود الأيقونات على جانب الزند، أسفله فوق المشغل مباشرة، و ارتفاع الأزرار حسب المساحة */
+  /* الأفقي: الميكروفون فوق نهاية الآلة اليمنى (لا خارجها) */
+  function micRight(){
+    var mb=document.getElementById('micVerifyHtmlBtn'), wrap=document.querySelector('#sharedOudArea .shared-oud-wrapper'), sv=document.getElementById('shared-oudSvg');
+    if(!mb||!wrap||!sv) return;
+    if(!LQ.matches){ mb.style.removeProperty('right'); return; }
+    var w=wrap.getBoundingClientRect(), r=sv.getBoundingClientRect(); if(!r.width) return;
+    mb.style.setProperty('right', Math.max(2, w.right - r.right + 2) + 'px', 'important');
+  }
+  function col(){
+    micRight();
+    var row=document.getElementById('dzRow'), area=document.getElementById('sharedOudArea'), ap=document.querySelector('#sharedOudArea .audio-player');
+    if(!row||!area||!ap) return;
+    if(!LQ.matches || row.parentNode!==area){ row.style.removeProperty('bottom'); row.style.removeProperty('--dzh'); return; }
+    var a=area.getBoundingClientRect(), p=ap.getBoundingClientRect(); if(!p.height) return;
+    var gap=4, top=50, avail=p.top-a.top-6-top;
+    var h=Math.max(26,Math.min(36,Math.floor((avail-4*gap)/5)));
+    row.style.setProperty('--dzh',h+'px');
+    row.style.setProperty('bottom',(a.bottom-p.top+6)+'px','important');
+  }
+  window.addEventListener('resize',function(){ setTimeout(col,60); setTimeout(col,400); });
+  setInterval(micRight,1000);
+  if(MQ.addEventListener) MQ.addEventListener('change',function(){ setTimeout(place,50); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(place,300); }); else setTimeout(place,300);
+})();
+/* الدوزان: نكبّر نص القيمة لأقصى حد يتسع للخانة، و نصغّره تلقائياً للقيم الطويلة حتى لا تُقص */
+(function(){
+  function el(){ return document.querySelector('#sharedOudArea .tuning-row .custom-select-wrap .tuning-select'); }
+  var busy=false;
+  function fit(){
+    var s=el(); if(!s||busy) return; busy=true;
+    s.style.removeProperty('font-size'); if(s.dataset.dzWrap){ s.style.setProperty('white-space','nowrap'); s.style.removeProperty('line-height'); delete s.dataset.dzWrap; }
+    var land=window.matchMedia('(orientation:portrait) and (max-width:600px), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait)').matches;
+    if(land && s.clientWidth>0){
+      var fs=parseFloat(getComputedStyle(s).fontSize)||16, min=12;
+      var over=function(){ var cs=getComputedStyle(s), av=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), r=document.createRange(); r.selectNodeContents(s); return s.scrollWidth>s.clientWidth || r.getBoundingClientRect().width>av-1; };
+      while(over() && fs>min){ fs-=0.5; s.style.setProperty('font-size',fs+'px','important'); }
+      // أطول القيم في أصغر الشاشات: نسمح بسطرين بدل قص النص
+      if(over()){ s.dataset.dzWrap='1'; s.style.setProperty('white-space','normal','important'); s.style.setProperty('line-height','1.15','important'); s.style.setProperty('font-size','12.5px','important'); }
+    }
+    busy=false;
+  }
+  function start(){
+    var s=el(); if(!s){ setTimeout(start,500); return; }
+    new MutationObserver(function(){ requestAnimationFrame(fit); setTimeout(fit,120); setTimeout(fit,400); }).observe(s,{childList:true,characterData:true,subtree:true});
+    if(window.ResizeObserver){ var lw=0; new ResizeObserver(function(){ var w=s.clientWidth; if(w!==lw){ lw=w; requestAnimationFrame(fit); } }).observe(s); }
+    window.addEventListener('resize',function(){ setTimeout(fit,150); });
+    window.addEventListener('orientationchange',function(){ setTimeout(fit,300); });
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ fit(); setTimeout(fit,300); });
+    fit();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+
+/* السرعة: الضغط المستمر على − أو + يغيّر القيمة تلقائياً و يتسارع، و يتوقف عند رفع الإصبع */
+(function(){
+  function setup(id){
+    var b=document.getElementById(id); if(!b) return;
+    var t=null, n=0, repeated=false;
+    function stop(){ if(t){ clearTimeout(t); t=null; } }
+    function tick(){ n++; repeated=true; b.click(); t=setTimeout(tick, n<6?140:(n<16?70:35)); }
+    b.addEventListener('pointerdown', function(e){ if(e.pointerType==='mouse' && e.button!==0) return; stop(); n=0; repeated=false; t=setTimeout(tick,450); });
+    ['pointerup','pointercancel','pointerleave','blur'].forEach(function(ev){ b.addEventListener(ev, stop); });
+    // بعد الضغط المستمر لا نحتسب نقرة إضافية عند رفع الإصبع
+    b.addEventListener('click', function(e){ if(repeated && !t){ repeated=false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    b.style.webkitTouchCallout='none';
+  }
+  function start(){ setup('shared-speedMinus'); setup('shared-speedPlus'); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+
+
+/* قائمة الدوزان: ننقلها لأعلى الصفحة حتى لا تغطيها أزرار الصف تحت الزند عند فتحها */
+(function(){
+  function go(){
+    var l=document.querySelector('#sharedOudArea .tuning-row .custom-select-list');
+    if(!l){ setTimeout(go,500); return; }
+    l.classList.add('dz-tune-list'); l.style.zIndex='100001'; document.body.appendChild(l);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
+/* الآيفون الأفقي: إذا امتدت الصفحة حتى أسفل الشاشة (تحت شريط الإيماءات) نرفع المشغل قليلاً */
+(function(){
+  if(!/iPhone|iPod/.test(navigator.userAgent||'')) return;
+  function chk(){
+    var sw=Math.min(screen.width,screen.height), sl=Math.max(screen.width,screen.height);
+    var on = sl>=812 && window.innerWidth>window.innerHeight && Math.abs(window.innerHeight-sw)<=2;
+    document.documentElement.classList.toggle('dz-homebar',on);
+  }
+  chk(); window.addEventListener('resize',function(){ chk(); setTimeout(chk,250); }); window.addEventListener('orientationchange',function(){ setTimeout(chk,300); setTimeout(chk,800); });
+})();
+
 /* الآيفون: الضغط السريع المتكرر على أزرار المشغل (مثل + السرعة) كان يكبّر الصفحة بالنقر المزدوج فتتداخل العناصر — نمنع ذلك */
 (function(){
   if(!/iPhone|iPod/.test(navigator.userAgent||'')) return;
