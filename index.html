@@ -6009,7 +6009,7 @@ function buildOudStatic(){
         localStorage.setItem('oudLanguagePref', newLang);
         window.oudLanguage = newLang;
         localStorage.removeItem('oudSelectedChordDegree'); // نمسح الكورد المحفوظ عشان يرجع كل شي للافتراضي بعد تبديل اللغة
-        localStorage.removeItem('oudNoteSystemPref'); // نمسح نظام تسمية النغمات (Do/C) كمان عشان يرجع لصولفيج الافتراضي بعد تبديل اللغة تحديداً
+        // (نظام تسمية النغمات Do/C يبقى كما اختاره المستخدم، ولا يتأثر بتغيير اللغة)
         try { sessionStorage.setItem('oudSoft', '1'); } catch(e) {}
         window.location.reload();
       });
@@ -8564,12 +8564,14 @@ window.wxResume = wxResume;
       const isEn = window.oudLanguage === 'en';
       const btn = document.getElementById('favBtn');
       if (!btn) return;
-      const rect = btn.getBoundingClientRect();
+      const _anc = (window.__dzFavAnchor && window.__dzFavAnchor.isConnected && window.__dzFavAnchor.getBoundingClientRect().width) ? window.__dzFavAnchor : btn;
+      const rect = _anc.getBoundingClientRect();
       const toast = document.createElement('div');
       toast.textContent = msg;
       toast.style.cssText = 'position:fixed; z-index:10001; background:#1a8abf; color:#fff; padding:8px 14px; border-radius:8px; font-size:' + favPx(13, 16) + 'px; font-family:Cairo,sans-serif; direction:' + (isEn ? 'ltr' : 'rtl') + ';box-shadow:0 3px 10px rgba(0,0,0,.25);'
-        + ' top:' + (rect.bottom + 6) + 'px; ' + ('left:' + rect.left + 'px;');
+        + ' top:' + (_anc !== btn ? (rect.top - 46) : (rect.bottom + 6)) + 'px; ' + ('left:' + rect.left + 'px;');
       document.body.appendChild(toast);
+      if (_anc !== btn) toast.style.top = Math.max(6, rect.top - toast.offsetHeight - 6) + 'px'; // فوق النجمة مباشرة
       favClampToViewport(toast);
       setTimeout(() => toast.remove(), 1800);
     }
@@ -8589,7 +8591,9 @@ window.wxResume = wxResume;
       // (كان يخفي هنا زر اختيار المقام لأن دائرة المفضلة كانت ملاصقة له؛ الآن المفضلة بصف الأزرار تحت فلا داعي)
       const isEn = window.oudLanguage === 'en';
       const btn = document.getElementById('favBtn');
-      const rect = btn.getBoundingClientRect();
+      // نحسب المكان من النجمة الظاهرة في صف الأزرار (الزر الأصلي مخفي ومكانه قد لا يطابقها)
+      const _anc = (window.__dzFavAnchor && window.__dzFavAnchor.isConnected && window.__dzFavAnchor.getBoundingClientRect().width) ? window.__dzFavAnchor : btn;
+      const rect = _anc.getBoundingClientRect();
       const menu = document.createElement('div');
       menu.style.cssText = 'position:fixed; z-index:10000; background:#eaf6fc; border:1.5px solid #3ab4e8; border-radius:10px; box-shadow:0 4px 18px rgba(0,0,0,.25); overflow:hidden; min-width:200px; direction:' + (isEn ? 'ltr' : 'rtl') + '; font-family:Cairo,sans-serif;'
         + ' top:' + (rect.bottom + 6) + 'px; ' + ('left:' + rect.left + 'px;');
@@ -8607,6 +8611,7 @@ window.wxResume = wxResume;
       opt2.addEventListener('mouseenter', () => { opt2.style.background = '#d8eefb'; });
       opt2.addEventListener('mouseleave', () => { opt2.style.background = ''; });
       opt2.addEventListener('click', () => { closeFavMiniMenu(); openFavList(); });
+      menu.className = 'dz-favmenu'; opt1.className = 'dz-favopt'; opt2.className = 'dz-favopt';
       menu.appendChild(opt1);
       menu.appendChild(opt2);
       document.body.appendChild(menu);
@@ -13064,7 +13069,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   function build(){
     var wrap = document.querySelector('.shared-oud-wrapper'); if (!wrap) return false;
     row = document.createElement('div'); row.id = 'dzRow'; wrap.appendChild(row);
-    mkBtn('fav', function(b){ var fb = $('favBtn'); if (!fb || fb.disabled) return; placeFavUnder(b); fb.click(); });
+    mkBtn('fav', function(b){ var fb = $('favBtn'); if (!fb || fb.disabled) return; placeFavUnder(b); window.__dzFavAnchor = b; fb.click(); });
     mkBtn('mic', function(){ var m = $('micVerifyHtmlBtn'); if (m) m.click(); });
     mkBtn('inst', function(){ click($('instrumentToggleBtn')); setTimeout(refresh, 60); setTimeout(refresh, 400); });
     mkBtn('help', function(){ var h = $('helpBtn'); click(h && (h.querySelector('rect') || h)); });
@@ -13994,6 +13999,8 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
 </style>
 <style id="dz-colors">
 /* اللوحة الجانبية المغلقة: ظلّها كان يظهر خطاً رمادياً على حافة الشاشة */
+html body .dz-favmenu{background:#ffffff !important;border:2px solid #3ab4e8 !important;min-width:220px !important}
+html body .dz-favmenu .dz-favopt{color:#0a2f52 !important;font-weight:700 !important;font-size:17px !important;padding:13px 16px !important}
 html body .panel:not(.open){box-shadow:none !important}
 /* تنسيق الألوان: كل ما يُضغط له إطار أزرق واضح وخلفية ملونة، وكل خانة إدخال بيضاء بإطار أزرق */
 html body #sharedOudArea .audio-player{border:2px solid #3ab4e8 !important}
@@ -14027,6 +14034,9 @@ html body #sharedOudArea .exercise-new-btn:disabled{background:#1a2128 !importan
 html body .scale-btn{background:#264050 !important;border:2px solid #3ab4e8 !important;color:#e6eefa !important}
 html body .scale-btn.active{background:#3ab4e8 !important;border-color:#8fd6f5 !important;color:#06223a !important}
 html body .custom-select-option{color:#eef6fd !important}
+html body .dz-favmenu{background:#16242e !important;border:2px solid #3ab4e8 !important}
+html body .dz-favmenu .dz-favopt{color:#f2f6fa !important}
+html body .dz-favmenu .dz-favopt span{color:#5cc8ff !important}
 html body .dzmic{--mh:#5cc8ff;--mb:#e8eef4;--mg:#0b2a3d;--mr:#8fa3b3}
 html body #micVerifyHtmlBtn:not(.listening),html body #dzMicP:not(.listening),html body #dzRow .dzb:has(.dzmic-e):not(.dz-listen){background:#cfe9fa !important;border-color:#3ab4e8 !important}
 html body #dzRow .dzb:has(.dzmic-e):not(.dz-listen) .dzl{color:#0a2f52 !important}
