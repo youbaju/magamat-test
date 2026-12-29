@@ -13597,7 +13597,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
 }
 body.dz-en .custom-select-list.dz-tune-list{direction:ltr !important;text-align:left !important}
 body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:left !important}
-#sharedOudArea .audio-player,#sharedOudArea .audio-player *,#dzRow,#dzRow *{touch-action:manipulation}
+html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help *,#page-help-en,#page-help-en *{touch-action:manipulation}
 /* قائمة خيارات الدوزان: خط أوضح و أكبر */
 .custom-select-list.dz-tune-list .custom-select-option{font-weight:600 !important}
 /* العمودي: تكبير خط زرّي التبويب و اختيار المقام و توضيحه */
@@ -13925,14 +13925,20 @@ body.dz-en .custom-select-list.dz-tune-list .custom-select-option{text-align:lef
   chk(); window.addEventListener('resize',function(){ chk(); setTimeout(chk,250); }); window.addEventListener('orientationchange',function(){ setTimeout(chk,300); setTimeout(chk,800); });
 })();
 
-/* الآيفون: الضغط السريع المتكرر على أزرار المشغل (مثل + السرعة) كان يكبّر الصفحة بالنقر المزدوج فتتداخل العناصر — نمنع ذلك */
+/* الآيفون والآيباد: اللمستان السريعتان المتتاليتان (حتى على زرين مختلفين) يفسّرهما سفاري «تكبيراً بالنقر المزدوج»،
+   فتتكبّر الصفحة وتنزاح أماكن اللمس، فتذهب الضغطة لزر آخر ولا يستجيب زر الإغلاق. نلغي التكبير ونوصل الضغطة للعنصر تحت الإصبع نفسه */
 (function(){
-  if(!/iPhone|iPod/.test(navigator.userAgent||'')) return;
+  if(!('ontouchend' in document)) return;
   var last=0;
   document.addEventListener('touchend',function(e){
-    var t=e.target; if(!t||!t.closest||!t.closest('#sharedOudArea .audio-player, #dzRow')) return;
-    var now=Date.now(); if(now-last<400){ e.preventDefault(); var c=t.closest('button,label,[role=button]'); if(c) c.click(); } last=now;
-  },{passive:false});
+    var now=Date.now(), quick=(now-last)<400; last=now;
+    if(!quick || (e.touches && e.touches.length)) return;
+    var t=e.changedTouches && e.changedTouches[0]; if(!t) return;
+    var el=document.elementFromPoint(t.clientX,t.clientY); if(!el || !el.closest) return;
+    if(el.closest('input,select,textarea,[contenteditable],#c-circleSvg,#helpCloseBtn,#helpCloseBtnEn')) return;
+    e.preventDefault();
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:t.clientX,clientY:t.clientY}));
+  },{passive:false,capture:true});
 })();
 </script>
 <style id="dz-ipad-land">
