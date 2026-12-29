@@ -13967,6 +13967,19 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
  .custom-select-list.dz-tune-list .custom-select-option{font-size:18px !important;padding:10px 14px !important}
 }
 </style>
+<style id="dz-col-fixed">
+/* الأفقي: عرض ثابت لعمود الأزرار (لا يتغير مع اسم الآلة، فلا يقترب من جسم الأورغ) */
+@media (orientation:landscape) and (max-height:500px){
+ html body #sharedOudArea > #dzRow{width:112px !important}
+ html body #sharedOudArea > #dzRow > *{width:100% !important;min-width:0 !important;box-sizing:border-box !important}
+ html body #sharedOudArea > #dzRow .dzb.dz-inst{padding:0 6px !important;gap:5px !important}
+ html body #sharedOudArea .shared-oud-wrapper{padding-right:132px !important}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:740px){
+ html body #sharedOudArea > #dzRow{width:104px !important}
+ html body #sharedOudArea .shared-oud-wrapper{padding-right:120px !important}
+}
+</style>
 <style id="dz-colors">
 /* تنسيق الألوان: كل ما يُضغط له إطار أزرق واضح وخلفية ملونة، وكل خانة إدخال بيضاء بإطار أزرق */
 html body #sharedOudArea .audio-player{border:2px solid #3ab4e8 !important}
